@@ -68,7 +68,8 @@ h1,h2,h3{text-wrap:balance}
 /* ana ekran */
 .home-head{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .who{display:flex;align-items:center;gap:8px;background:var(--panel);border:2px solid var(--panel-line);border-radius:999px;padding:4px 14px 4px 4px;font-weight:800;min-width:0}
-.who span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.who span:nth-of-type(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}
+.who svg{flex:none;opacity:.55;margin-left:-2px}
 .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--display);font-weight:800;font-size:18px;flex:none}
 .brand{display:flex;flex-direction:column;align-items:center;gap:2px}
 .brand h1{font-family:var(--display);font-weight:800;font-size:clamp(48px,14vw,74px);line-height:.9;margin:0}
@@ -678,7 +679,10 @@ h1,h2,h3{text-wrap:balance}
 .list{width:100%;display:flex;flex-direction:column;gap:10px}
 .pcard{background:var(--panel);border:3px solid var(--panel-line);border-radius:18px;padding:10px 12px;display:flex;align-items:center;gap:10px}
 .pcard.cur{border-color:var(--green)}
-.pcard .nm{flex:1;min-width:0;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.pcard{flex-wrap:wrap}
+.pcard .nm{flex:1 1 130px;min-width:0;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis}
+.pcard .pact{display:flex;gap:8px;margin-left:auto}
+.phint{width:100%;margin:0;font-size:14px;font-weight:700;color:var(--ink-soft);text-align:center}
 .pcard .nm small{display:block;font-size:12px;color:var(--ink-soft)}
 .btn{height:42px;border-radius:12px;padding:0 14px;font-weight:800;background:var(--sky);box-shadow:0 3px 0 var(--sky-deep)}
 .btn.main{background:var(--rail);box-shadow:0 3px 0 var(--rail-edge)}
@@ -929,9 +933,10 @@ body.printkart #cert{padding:0}
 <section id="profiles" class="screen" hidden>
   <div class="topbar">
     <button class="iconbtn" data-home aria-label="Ana ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="title"><strong>Oyuncular</strong><small>Sınıftaki her öğrenci kendi ilerlemesini görür</small></div>
+    <div class="title"><strong>Oyuncular</strong><small>Her öğrenci kendi adıyla oynar, ilerlemesi ayrı tutulur</small></div>
     <span style="width:46px"></span>
   </div>
+  <p class="phint">Sıra başka öğrencide mi? Aşağıdan kendi adını ekleyip seçsin ya da <b>Sıfırla</b> ile baştan başlasın.</p>
   <div class="list" id="pList"></div>
   <button class="btn main" id="pJoin" hidden style="width:100%">Sınıf koduyla katıl</button>
   <form class="addform" id="pForm">
@@ -1049,7 +1054,7 @@ const DEST_FONT=`font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800"
 function destArt(k){
   if(k===0) return `${tileShadow}<rect x="10" y="40" width="80" height="48" rx="4" fill="#ffd166" stroke="${INK}" stroke-width="2.6"/><path d="M4 42 L50 14 L96 42Z" fill="#2f7fd8" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><circle cx="50" cy="31" r="7.5" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M50 26.5 V31 H53.5" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M50 14 V2" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/><path d="M50 3 L64 8 L50 13Z" fill="#e8443a" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/><rect x="22" y="47" width="56" height="17" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><text x="50" y="60.5" text-anchor="middle" ${DEST_FONT} font-size="14.5" fill="${INK}" letter-spacing="2">ABC</text>${doorArt(42,68,16,20,"#2f7fd8")}${winArt(16,68,11,11)}${winArt(73,68,11,11)}`;
   if(k===1) return `${tileShadow}<rect x="4" y="36" width="92" height="54" rx="14" fill="#7cc35a" stroke="${INK}" stroke-width="2.6"/><rect x="70" y="48" width="8" height="30" rx="3" fill="#8a5a2b" stroke="${INK}" stroke-width="2.2"/><circle cx="74" cy="40" r="17" fill="#3fae5f" stroke="${INK}" stroke-width="2.4"/><path d="M15 86 V48 M27 86 V48" stroke="#e8443a" stroke-width="5.5" stroke-linecap="round"/><path d="M15 58 H27 M15 68 H27 M15 78 H27" stroke="#e8443a" stroke-width="4" stroke-linecap="round"/><path d="M15 58 H27 M15 68 H27 M15 78 H27" stroke="${INK}" stroke-width="1" opacity=".35"/><rect x="12" y="42" width="24" height="9" rx="4" fill="#e8443a" stroke="${INK}" stroke-width="2"/><path d="M36 46 C50 46 48 68 64 84" stroke="${INK}" stroke-width="12.5" fill="none" stroke-linecap="round"/><path d="M36 46 C50 46 48 68 64 84" stroke="#ffc93c" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M36 46 C50 46 48 68 64 84" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/><circle cx="42" cy="86" r="5" fill="#e0457b" stroke="${INK}" stroke-width="1.8"/><circle cx="90" cy="82" r="5" fill="#ffc93c" stroke="${INK}" stroke-width="1.8"/><circle cx="60" cy="88" r="4" fill="#fff" stroke="${INK}" stroke-width="1.6"/>`;
-  if(k===2) return `${tileShadow}<rect x="10" y="22" width="80" height="66" rx="5" fill="#fff" stroke="${INK}" stroke-width="2.6"/><path d="M10 34 H90" stroke="#7fd0ea" stroke-width="10"/><path d="M10 34 H90" stroke="${INK}" stroke-width="1.2" opacity=".35"/><rect x="33" y="40" width="34" height="34" rx="7" fill="#e8443a" stroke="${INK}" stroke-width="2.4"/><path d="M50 47 V67 M40 57 H60" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/>${doorArt(42,76,16,12,"#7fd0ea")}${winArt(16,48,11,11)}${winArt(73,48,11,11)}${winArt(16,66,11,11)}${winArt(73,66,11,11)}`;
+  if(k===2) return `${tileShadow}<rect x="10" y="22" width="80" height="66" rx="5" fill="#fff" stroke="${INK}" stroke-width="2.6"/><path d="M10 34 H90" stroke="#7fd0ea" stroke-width="10"/><path d="M10 34 H90" stroke="${INK}" stroke-width="1.2" opacity=".35"/><rect x="33" y="40" width="34" height="34" rx="7" fill="#fff" stroke="${INK}" stroke-width="2.4"/><path d="M56.5 48.3 A11.5 11.5 0 1 0 56.5 65.7 A9.2 9.2 0 1 1 56.5 48.3Z" fill="#e8443a" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>${doorArt(42,76,16,12,"#7fd0ea")}${winArt(16,48,11,11)}${winArt(73,48,11,11)}${winArt(16,66,11,11)}${winArt(73,66,11,11)}`;
   if(k===3) return `${tileShadow}<rect x="10" y="38" width="80" height="50" rx="4" fill="#efe8ff" stroke="${INK}" stroke-width="2.6"/><path d="M4 40 L50 14 L96 40Z" fill="#8a5cd6" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><g transform="translate(50 30)"><path d="M-19 -9 Q-10 -13 0 -7 Q10 -13 19 -9 V7 Q10 1 0 7 Q-10 1 -19 7Z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M0 -7 V7" stroke="${INK}" stroke-width="1.6"/><path d="M-13 -4 h8 M-13 1 h8 M5 -4 h8 M5 1 h8" stroke="#8a5cd6" stroke-width="1.6" stroke-linecap="round"/></g>${[16,25,34].map((x,j)=>`<rect x="${x}" y="48" width="7" height="30" rx="2" fill="${["#e8443a","#2f7fd8","#22a165"][j]}" stroke="${INK}" stroke-width="1.8"/>`).join("")}${[59,68,77].map((x,j)=>`<rect x="${x}" y="48" width="7" height="30" rx="2" fill="${["#ffc93c","#e0457b","#2f7fd8"][j]}" stroke="${INK}" stroke-width="1.8"/>`).join("")}${doorArt(43,64,14,24,"#8a5cd6")}`;
   return `${tileShadow}<rect x="10" y="44" width="80" height="44" rx="4" fill="#fff6e6" stroke="${INK}" stroke-width="2.6"/><path d="M6 44 L16 24 H84 L94 44Z" fill="#f08a24" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>${[6,28,50,72].map((x,j)=>`<path d="M${x} 44 a11 11 0 0 0 22 0Z" fill="${j%2?"#fff":"#f08a24"}" stroke="${INK}" stroke-width="2"/>`).join("")}<rect x="14" y="66" width="72" height="20" rx="3" fill="#c98a52" stroke="${INK}" stroke-width="2.2"/><path d="M38 66 V86 M62 66 V86" stroke="${INK}" stroke-width="1.6" opacity=".5"/><circle cx="22" cy="64" r="5.5" fill="#e8443a" stroke="${INK}" stroke-width="1.8"/><circle cx="31" cy="62" r="5.5" fill="#e8443a" stroke="${INK}" stroke-width="1.8"/><path d="M42 66 q4 -12 16 -10 q-2 10 -16 10Z" fill="#ffc93c" stroke="${INK}" stroke-width="1.8"/><circle cx="70" cy="63" r="6" fill="#22a165" stroke="${INK}" stroke-width="1.8"/><circle cx="79" cy="65" r="5" fill="#22a165" stroke="${INK}" stroke-width="1.8"/>`;
 }
@@ -5053,7 +5058,7 @@ function sumStars(obj,from,to){let s=0;for(let n=from;n<=to;n++) s+=obj[n]||0;re
 function goHome(){
   show("home");
   const p=prof(), d=P();
-  $("whoBtn").innerHTML=`<span class="avatar" style="background:${COLORS[p.color]}">${(p.name[0]||"?").toUpperCase()}</span><span>${esc(p.name)}</span>`;
+  $("whoBtn").innerHTML=`<span class="avatar" style="background:${COLORS[p.color]}">${(p.name[0]||"?").toUpperCase()}</span><span>${esc(p.name)}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   $("soundBtn").innerHTML=db.sound?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>`:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`;
   applyLevelUI(); $("lvBtn").textContent=curLevel()?levelObj().name:"Seviye seç";
   renderMap();
@@ -5137,7 +5142,7 @@ function openMenu(){
       <button class="mi" id="miT" style="${teacherOn()?"":"border-color:var(--rail-edge);background:#fff3c4"}"><b>Öğretmen modu: ${teacherOn()?"açık · kapatmak için dokun":"kapalı · açmak için dokun"}</b><small>Açıkken oyunlarda “Çözümü göster” düğmesi görünür ve seviye değiştirilebilir</small></button>
       <button class="mi" id="miR"><b>Hedef Defteri</b><small>Her çocuğun beceri ve hedef ilerlemesi</small></button>
       ${/^https?:/.test(location.protocol)?`<a class="mi" href="../ogretmen.html" target="_blank" rel="noopener"><b>Öğretmen Odası</b><small>Ders planı, çalışma yaprağı, değerlendirme</small></a><a class="mi" href="../kartlar.html" target="_blank" rel="noopener"><b>Masa başı kartlar</b><small>Ekransız etkinlikler: yazdırıp sınıfta oynayın</small></a>`:""}
-      <button class="mi" id="miP"><b>Oyuncular</b><small>Öğrenci ekle, değiştir</small></button>
+      <button class="mi" id="miP"><b>Oyuncular</b><small>Öğrenci ekle, değiştir, ilerlemeyi sıfırla</small></button>
       <a class="mi" href="${$("fbBtn").getAttribute("href")}"><b>Görüş / hata bildir</b><small>E-posta ile bize yazın</small></a>
     </div><div class="btns"><button class="btn-main" id="miX">Kapat</button></div>`);
   $("miLv").onclick=()=>{ closeOverlay(); levelChipClick() };
@@ -5204,13 +5209,20 @@ function openProfiles(){
     const c=document.createElement("div"); c.className="pcard"+(p.id===db.cur?" cur":"");
     const sn=d.sinif&&typeof karakterRozet==="function"?karakterRozet(d.sinif.karakter,34):`<span class="avatar" style="background:${COLORS[p.color]}">${esc((p.name[0]||"?").toUpperCase())}</span>`;
     c.innerHTML=`${sn}<span class="nm">${esc(p.name)}${d.sinif?` <small style="display:inline;color:var(--rail-edge)">· ${esc(d.sinif.ad||d.sinif.kod)}</small>`:""}<small>Yol Kur ${y}★ · Kodla Sür ${k}★</small></span>`;
+    const act=document.createElement("span"); act.className="pact"; c.appendChild(act);
     const sel=document.createElement("button"); sel.className="btn main"; sel.textContent=p.id===db.cur?"Oynuyor":"Seç";
     sel.onclick=()=>{db.cur=p.id;save();goHome()};
-    c.appendChild(sel);
+    act.appendChild(sel);
+    // İlerlemeyi sıfırla: ortak cihazda sıradaki öğrenci baştan başlasın (ad, renk ve yaş seviyesi kalır). Sınıf koduna bağlı oyuncuda yok: ilerlemesi sınıf panelinde tutulur.
+    if(!d.sinif){
+      const rst=document.createElement("button"); rst.className="btn"; rst.textContent="Sıfırla"; rst.setAttribute("aria-label",p.name+": ilerlemeyi sıfırla");
+      rst.onclick=()=>{ if(rst.dataset.sure){ const lv=d.level; db.data[p.id]={yol:{},kod:{},daily:{},seen:{}}; if(lv) db.data[p.id].level=lv; save(); openProfiles(); } else { rst.dataset.sure=1; rst.textContent="Emin misin?"; rst.classList.add("warn"); setTimeout(()=>{ if(rst.dataset.sure){ delete rst.dataset.sure; rst.textContent="Sıfırla"; rst.classList.remove("warn") } },5000) } };
+      act.appendChild(rst);
+    }
     if(db.profiles.length>1){
       const del=document.createElement("button"); del.className="btn warn"; del.textContent="Sil";
       del.onclick=()=>{ if(del.dataset.sure){ db.profiles=db.profiles.filter(q=>q.id!==p.id); delete db.data[p.id]; if(db.cur===p.id) db.cur=db.profiles[0].id; save(); openProfiles(); } else { del.dataset.sure=1; del.textContent="Emin misin?" } };
-      c.appendChild(del);
+      act.appendChild(del);
     }
     list.appendChild(c);
   });
@@ -5332,6 +5344,5 @@ $("mascot").innerHTML=MASCOT_FRONT;
 goHome();
 })();
 </script>
-</body></html>
 <script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
 </body></html>
