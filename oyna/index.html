@@ -143,6 +143,7 @@ h1,h2,h3{text-wrap:balance}
   #act>.topbar,#act>.abubble{grid-column:1/-1}
   #act>#aBody{display:contents}
   #aBody>svg.board{grid-column:1;grid-row:3/span 12;width:min(100%,calc(100vh - 200px))!important;justify-self:center}
+  #aBody>svg.board.ogretb{aspect-ratio:640/400}   /* geniş ekranda Gölet sahnesinin tamamı görünür */
   #aBody>*:not(svg.board),#act>.bigbtn,#act>.speedbar,#act>.stats{grid-column:2;width:100%}
   #act #aBody>.yboard{grid-column:1;grid-row:3/span 12;justify-self:center;width:min(100%,calc(100vh - 200px))}
 }
@@ -261,7 +262,7 @@ h1,h2,h3{text-wrap:balance}
 .achip{font-family:var(--display);font-weight:800;font-size:18px;padding:2px 10px;border-radius:10px;background:#fff;border:3px solid var(--panel-line)}
 .achip.done{text-decoration:line-through;opacity:.85}
 /* ---- Robota Öğret (Yapay Zekâ yolu) ---- */
-.abody .board.ogretb{width:min(100%,600px);height:auto;background:#93d7ed;box-shadow:0 7px 0 #5fb0cc,0 12px 26px rgba(22,50,74,.2);overflow:hidden;border-radius:26px}
+.abody .board.ogretb{width:min(100%,600px);height:auto;aspect-ratio:640/236;background:#93d7ed;box-shadow:0 7px 0 #5fb0cc,0 12px 26px rgba(22,50,74,.2);overflow:hidden;border-radius:26px}
 .zbar,.zres,.zsens,.ztray{width:min(100%,600px);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .zbar{min-height:50px;background:var(--panel);border:2px solid var(--panel-line);border-radius:16px;padding:6px 12px}
 .zbar .lbl,.zres .lbl,.zsens .lbl,.ztray .lbl{font-size:11px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.6px;line-height:1.2;width:62px;flex:none}
@@ -788,7 +789,7 @@ button.ibc:not(.sel){opacity:.55}
 .rblk.sel{border-color:var(--red);box-shadow:0 0 0 3px #ffc93c}.rblk.on{transform:translateY(-3px);border-color:#ffc93c}
 #cert{display:none}
 @media print{
-  body.printing>*:not(#cert){display:none!important}
+  body.printing>*:not(#cert):not(#h3defs){display:none!important}
   body.printing #cert{display:block!important}
   @page{size:A4 landscape;margin:12mm}
 }
@@ -812,7 +813,7 @@ button.ibc:not(.sel){opacity:.55}
 #cert .cframe.yz{border-color:#6d4bc4}#cert .cframe.kod{border-color:#2f7fd8}#cert .cframe.unv{border-color:#d99a00}
 #cert .cno{width:90px;height:90px;border-radius:50%;background:#ffc93c;border:4px solid #16324a;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:54px;line-height:1}
 #cert .cstamps div.yok{opacity:.28;filter:grayscale(1)}
-body.belgegoster>*:not(#cert){display:none!important}
+body.belgegoster>*:not(#cert):not(#h3defs){display:none!important}
 body.belgegoster #cert{display:block;padding:12px max(12px,env(safe-area-inset-left,0px)) 24px;background:#fffaf3;min-height:100vh}
 body.belgegoster #cert .cframe{padding:18px 14px}body.belgegoster #cert .cfoot div{min-width:0;flex:1;margin:0 6px}body.belgegoster #cert h1{font-size:38px}body.belgegoster #cert .cname{font-size:32px;padding:0 12px}
 #cert .cbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:800;font-size:14px}
@@ -1461,6 +1462,673 @@ function star8(fill){let s="";for(let k=0;k<16;k++){const rr=k%2?32:46,a=Math.PI
 function waterArt(){return `<rect x="2" y="2" width="96" height="96" rx="12" fill="var(--water)"/><path d="M14 34q9-8 18 0t18 0 18 0 18 0M14 62q9-8 18 0t18 0 18 0 18 0" stroke="var(--water-hi)" stroke-width="5" fill="none" stroke-linecap="round"/>`}
 function tileBg(i,N){return `<rect x="3" y="3" width="94" height="94" rx="14" fill="${((i%N)+((i/N)|0))%2?"var(--tile)":"var(--tile-2)"}"/><path d="M16 26 l3 -7 l3 7 M74 82 l3 -7 l3 7 M70 20 l2 -5 l2 5" stroke="var(--tile-dot)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
 const INK="#16324a"; // ortak kontur rengi (karakterler, karolar, nesneler)
+// ==HACİM==
+// Bidik · hacimli ("3 boyutlu görünen") çizim dili. 10 Aralık 2026'da Tolga'nın onayıyla oyuna alındı.
+// Işık sol üstten gelir. Her hacim: renk geçişi (ışık → renk → gölge), sağ altta kenar ışığı, altta temas gölgesi.
+// Kalın kontur yok; kenarı aynı rengin koyusu çizer. Renk geçişleri tek bir tanım bloğunda durur (kimlikleri h3- ile
+// başlar) ve sayfaya bir kez, gizli bir SVG olarak konur (H3.tanimla); çizimler ona url(#h3-…) ile başvurur.
+// Bu yüzden çizim metinleri başka bir belgeye (görsele, tuvale) taşınacaksa tanım bloğu da yanında gitmelidir: H3.tek(ic, vb).
+// Dosya üç bölümdür: (1) ortak parçalar, Bidik, Arf, Kuki, ilk nesneler · (2) altı dost · (3) öbür nesneler, teknedeki Arf.
+// index.html içine assemble.py yerleştirir (// ==HACİM== işaretleri); Node'da da yüklenir (pano ve sınama betikleri).
+const H3=(function(){
+const B1=(function(){
+// Bidik · hacimli ("3 boyutlu görünen") çizim dili: DENEME. Oyunda değil.
+// Işık sol üstten gelir. Her hacim: taban renk geçişi (ışık → renk → gölge → yansıyan ışık),
+// üstünde yumuşak parlama, altında temas gölgesi. Kontur yok; kenarı aynı rengin koyusu çizer.
+// Geçişler bir kez tanımlanır (DEFS) ve bütün çizimler onlara başvurur: oyunda da böyle olacak.
+const st = (o, c, a) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`;
+const rad = (id, cx, cy, r, stops, fx, fy) => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"${fx != null ? ` fx="${fx}" fy="${fy}"` : ''}>${stops.join('')}</radialGradient>`;
+const lin = (id, x1, y1, x2, y2, stops) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.join('')}</linearGradient>`;
+// küre geçişi: [parlak, açık, taban, gölge, yansıma]
+const kure = (id, c) => rad(id, .4, .34, .78, [st(0, c[0]), st(.18, c[1]), st(.5, c[2]), st(.82, c[3]), st(1, c[4])], .3, .22);
+
+const RENK = {
+  kirmizi: ['#ffc8b6', '#fb7e66', '#e8443a', '#b3213b', '#8f1736'],
+  mor: ['#f3efff', '#cfc5fb', '#a596ea', '#6a58cc', '#4f3fb0'],
+  morkoyu: ['#cdc3fa', '#a394ea', '#8273d6', '#5444ae', '#41338f'],
+  yesil: ['#e6fcb8', '#a2e57c', '#5cbf5a', '#1f8a55', '#146b50'],
+  pembe: ['#ffdaea', '#fb9cc6', '#f06aa6', '#bd3582', '#96266f'],
+  mavi: ['#cde9ff', '#70b4f3', '#2f7fd8', '#1b4fae', '#173a8a'],
+  sari: ['#fffcdc', '#ffea90', '#ffc93c', '#e88e0c', '#c96a08'],
+  lacivert: ['#86abd3', '#3f668f', '#1c3a57', '#0c1d30', '#081421'],
+  ak: ['#ffffff', '#ffffff', '#f4f7fc', '#cfdaec', '#b4c1da'],
+  krem: ['#ffffff', '#fffaf2', '#fff0df', '#f1d2b8', '#e2b899'],
+  acikyesil: ['#fcffec', '#e6fac9', '#c8efa9', '#97d583', '#78c270'],
+  civciv: ['#fff8cc', '#ffe987', '#ffd84a', '#ee9f1a', '#cb780a'],
+  turuncu: ['#ffe6c0', '#ffbd70', '#f59a3c', '#d06c16', '#a8510c'],
+  balikmavi: ['#d6edff', '#8fc9fa', '#4f9fee', '#1f5fc0', '#173f96'],
+};
+
+const DEFS = `<defs>
+${Object.entries(RENK).map(([k, c]) => kure('h3-' + k, c)).join('\n')}
+${rad('h3-isik', .5, .5, .5, [st(0, '#fff', .95), st(.4, '#fff', .45), st(1, '#fff', 0)])}
+${rad('h3-golge', .5, .5, .5, [st(0, '#1a1040', .55), st(.55, '#1a1040', .22), st(1, '#1a1040', 0)])}
+${rad('h3-kenar', .44, .44, .58, [st(0, '#eef3ff', 0), st(.88, '#eef3ff', 0), st(.96, '#eef3ff', .4), st(1, '#eef3ff', .16)])}
+${lin('h3-kenarcizgi', 0, 0, 1, 1, [st(0, '#f1ecff', 0), st(.45, '#f1ecff', 0), st(.8, '#f1ecff', .62), st(1, '#f1ecff', .3)])}
+${rad('h3-yer', .5, .5, .5, [st(0, '#16324a', .36), st(.55, '#16324a', .16), st(1, '#16324a', 0)])}
+${rad('h3-parla', .5, .5, .5, [st(0, '#ffe680', .7), st(.45, '#ffd84d', .3), st(1, '#ffd84d', 0)])}
+${rad('h3-yanak', .5, .5, .5, [st(0, '#ff6fa8', .8), st(.5, '#ff86b6', .42), st(1, '#ff9cc4', 0)])}
+${rad('h3-gozbebek', .62, .7, .85, [st(0, '#4f78b0'), st(.42, '#17273b'), st(1, '#050a12')])}
+${rad('h3-gozisik', .5, .5, .5, [st(0, '#fffef0'), st(.45, '#ffe873'), st(.85, '#ffc21a'), st(1, '#f2a600')], .36, .3)}
+${lin('h3-cam', 0, 0, 0, 1, [st(0, '#0d1026'), st(.25, '#191e42'), st(1, '#2c356b')])}
+${lin('h3-camkenar', 0, 0, 1, 1, [st(0, '#4a3c9e'), st(.5, '#8a7bdc'), st(1, '#e3dcff')])}
+${lin('h3-ustgolge', 0, 0, 0, 1, [st(0, '#1a1040', .45), st(.5, '#1a1040', 0)])}
+${lin('h3-altisik', 0, 1, 0, 0, [st(0, '#fff', .5), st(.6, '#fff', 0)])}
+${lin('h3-gozak', 0, 0, 0, 1, [st(0, '#ffffff'), st(.55, '#ffffff'), st(1, '#dfe8f6')])}
+${lin('h3-benek', 0, 0, 1, 1, [st(0, '#2c4f74'), st(.6, '#16324a'), st(1, '#0a1828')])}
+${lin('h3-kep', 0, 0, .3, 1, [st(0, '#3d668f'), st(.55, '#1c3a57'), st(1, '#0b1c2d')])}
+${lin('h3-lastikdis', 0, 0, 0, 1, [st(0, '#8a95a3'), st(.3, '#4a545f'), st(.7, '#272e36'), st(1, '#14181d')])}
+${lin('h3-lastikic', 0, 0, 0, 1, [st(0, '#0e1115'), st(.55, '#252c34'), st(1, '#4a5561')])}
+${lin('h3-lastikon', 0, 0, 1, 1, [st(0, '#a7b2bf'), st(.35, '#6a7683'), st(.7, '#414b56'), st(1, '#262d35')])}
+${lin('h3-yuzgec', 0, 0, 1, 1, [st(0, '#c6e4ff'), st(.5, '#7dbbf5'), st(1, '#3b7fd6')])}
+${lin('h3-kanat', 0, 0, .4, 1, [st(0, '#ffe680'), st(.5, '#f9c53c'), st(1, '#e09a18')])}
+${lin('h3-sap', 0, 0, 1, 0, [st(0, '#0b1c2d'), st(.35, '#4d7099'), st(.6, '#1c3a57'), st(1, '#0b1c2d')])}
+</defs>`;
+
+// küçük yardımcılar
+const f1 = n => (+n).toFixed(1);
+const yer = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#h3-yer)"/>`;
+const isik = (cx, cy, rx, ry, a, rot) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#h3-isik)" opacity="${a == null ? 1 : a}"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ''}/>`;
+const golge = (cx, cy, rx, ry, a, rot) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#h3-golge)" opacity="${a == null ? 1 : a}"${rot ? ` transform="rotate(${rot} ${cx} ${cy})"` : ''}/>`;
+const parlak = (d, a, w) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="${w || 3}" stroke-linecap="round" opacity="${a == null ? .7 : a}"/>`;
+// küre: renk geçişi + sağ altta kenar ışığı + ince, kendi renginde kenar
+const top = (cx, cy, r, renk, kenar) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#h3-${renk})"${kenar ? ` stroke="${kenar}" stroke-opacity=".5" stroke-width="${f1(Math.max(.7, r * .022))}"` : ''}/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#h3-kenar)"/>`;
+// göz: ak küre (ince koyu kenar) + üst kapak gölgesi + göz bebeği + iki parıltı (ışık sol üstten)
+const goz = (x, y, r, bx, by) => { bx = bx == null ? 0 : bx; by = by == null ? r * .1 : by; const p = r * .66, px = x + bx, py = y + by;
+  return `<circle cx="${x}" cy="${y}" r="${f1(r * 1.1)}" fill="#16324a" opacity=".16"/>
+  <circle cx="${x}" cy="${y}" r="${r}" fill="url(#h3-gozak)" stroke="#16324a" stroke-opacity=".88" stroke-width="${f1(r * .1)}"/>
+  <path d="M${f1(x - r * .9)} ${f1(y - r * .3)} A${r} ${r} 0 0 1 ${f1(x + r * .9)} ${f1(y - r * .3)} A${f1(r * 1.5)} ${f1(r * 1.3)} 0 0 0 ${f1(x - r * .9)} ${f1(y - r * .3)}Z" fill="#16324a" opacity=".1"/>
+  <circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(p)}" fill="url(#h3-gozbebek)"/>
+  <circle cx="${f1(px - p * .3)}" cy="${f1(py - p * .36)}" r="${f1(p * .37)}" fill="#fff"/><circle cx="${f1(px + p * .4)}" cy="${f1(py + p * .36)}" r="${f1(p * .16)}" fill="#fff" opacity=".85"/>` };
+const yanak = (x, y, rx, ry, a) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry || rx * .62}" fill="url(#h3-yanak)"${a ? ` opacity="${a}"` : ''}/>`;
+
+// ---------------------------------------------------------------- Bidik (200×200, önden)
+function bidik3() {
+  const benek = (cx, cy, rx, ry, rot) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#h3-benek)" transform="rotate(${rot} ${cx} ${cy})"/>`;
+  const anten = (d, d2) => `<path d="${d}" stroke="#0b1c2d" stroke-width="5.6" fill="none" stroke-linecap="round"/><path d="${d2}" stroke="#6c93bd" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  return `${yer(100, 189.5, 68, 10)}
+  <ellipse cx="76" cy="182" rx="17.5" ry="9.8" fill="url(#h3-lacivert)"/><ellipse cx="124" cy="182" rx="17.5" ry="9.8" fill="url(#h3-lacivert)"/>
+  ${isik(70, 178, 8, 3.2, .4)}${isik(118, 178, 8, 3.2, .4)}
+  ${anten('M80 52 Q66 24 53 19', 'M78.6 48.6 Q66 25.6 55 20.8')}${anten('M120 52 Q134 24 147 19', 'M118.8 49.6 Q131.6 26 143.6 20.4')}
+  ${top(50, 17, 11.2, 'pembe', '#7f1d5a')}${isik(46.2, 12.8, 4.4, 3, .9, -32)}
+  ${top(150, 17, 11.2, 'mavi', '#123d78')}${isik(146.2, 12.8, 4.4, 3, .9, -32)}
+  <!-- gövde -->
+  <circle cx="100" cy="114" r="70" fill="url(#h3-kirmizi)" stroke="#6f0f2a" stroke-opacity=".5" stroke-width="1.5"/>
+  ${benek(51.4, 122, 8.4, 12.2, -7)}${benek(148.6, 122, 8.4, 12.2, 7)}${benek(68, 160.5, 9.4, 7, 30)}${benek(132, 160.5, 9.4, 7, -30)}
+  <path d="M44 85 Q100 33 156 85 Q100 65 44 85Z" fill="url(#h3-kep)"/>
+  <circle cx="100" cy="114" r="70" fill="url(#h3-kenar)"/>
+  ${isik(72, 70, 36, 21, .42, -33)}${isik(63, 66, 12, 6.4, .7, -38)}<ellipse cx="60.5" cy="64.5" rx="6.6" ry="3" fill="#fff" opacity=".82" transform="rotate(-38 60.5 64.5)"/>
+  <!-- ellerin gövdeye düşen gölgesi -->
+  ${golge(39, 146, 16, 15, .6)}${golge(161, 146, 16, 15, .6)}
+  <!-- yüz: gömülü krem alan (üst kenarı gölgede, alt kenarı ışıkta) -->
+  <ellipse cx="99.4" cy="121.2" rx="45" ry="41" fill="#6f0f2a" opacity=".4"/>
+  <ellipse cx="101" cy="123.4" rx="43.6" ry="39.6" fill="#ffd9cf" opacity=".55"/>
+  <ellipse cx="100" cy="122" rx="42.4" ry="38.4" fill="url(#h3-krem)"/>
+  ${golge(92, 97, 30, 9, .2, -8)}
+  ${goz(83, 114, 14.5, 2.2, 2)}${goz(117, 114, 14.5, 2.2, 2)}
+  ${yanak(68, 136.5, 11, 7)}${yanak(132, 136.5, 11, 7)}
+  <path d="M88 139 Q100 151.5 112 139" stroke="#16324a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M92 147.4 Q100 152.6 108 147.4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".75"/>
+  ${top(30, 140, 13.6, 'ak', '#5d7393')}${top(170, 140, 13.6, 'ak', '#5d7393')}`;
+}
+
+// ---------------------------------------------------------------- Robot Arf (100×100, baş)
+function arfYuz3(ifade) {
+  const g = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${f1(r * 2.3)}" fill="url(#h3-parla)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#h3-gozisik)"/><ellipse cx="${f1(x - r * .3)}" cy="${f1(y - r * .34)}" rx="${f1(r * .3)}" ry="${f1(r * .22)}" fill="#fff" opacity=".95" transform="rotate(-30 ${f1(x - r * .3)} ${f1(y - r * .34)})"/>`;
+  const cizgi = (d, w) => `<path d="${d}" stroke="#ffd84d" stroke-width="${(w || 3) + 4}" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".2"/><path d="${d}" stroke="#ffe27a" stroke-width="${w || 3}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  switch (ifade) {
+    case 'dusun': return g(40, 46, 6.4) + g(62, 45, 6.4) + `<circle cx="42" cy="43.5" r="2.3" fill="#191e42"/><circle cx="64" cy="42.5" r="2.3" fill="#191e42"/>` + cizgi('M44 62 h12');
+    case 'emin': return g(38, 48, 7.4) + g(62, 48, 7.4) + cizgi('M39 59 q11 9 22 0');
+    case 'emindegil': return g(38, 49, 6.4) + g(62, 47, 7.8) + cizgi('M40 61 q5 -3 10 0 t10 0') + cizgi('M31 40.5 l11 -3.5 M56 35 q6 -4.5 12 -1', 2.6);
+    case 'yanildi': return g(38, 47, 8) + g(62, 47, 8) + `<ellipse cx="50" cy="62" rx="4.4" ry="5" fill="none" stroke="#ffd84d" stroke-width="7" opacity=".2"/><ellipse cx="50" cy="62" rx="4.4" ry="5" fill="none" stroke="#ffe27a" stroke-width="3"/>`;
+    case 'sevindi': return cizgi('M31 50 q7 -7.7 14 0', 3.4) + cizgi('M55 50 q7 -7.7 14 0', 3.4) + `<path d="M38 58 q12 11 24 0 Z" fill="#ffd84d" opacity=".25" stroke="#ffd84d" stroke-width="6" stroke-linejoin="round"/><path d="M38 58 q12 11 24 0 Z" fill="url(#h3-gozisik)" stroke="#ffe27a" stroke-width="2.4" stroke-linejoin="round"/>`;
+    default: return g(38, 47, 7.6) + g(62, 47, 7.6) + cizgi('M44 60 q6 4.5 12 0');
+  }
+}
+function arfEk3(ifade) {
+  if (ifade === 'emindegil') return `<text x="70" y="16" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-weight="800" font-size="20" fill="#6d4bc4" stroke="#fff" stroke-width="3" paint-order="stroke">?</text>`;
+  if (ifade === 'yanildi') return `<path d="M84 22 c-4 6 -6 9 -6 12 a6 6 0 0 0 12 0 c0 -3 -2 -6 -6 -12Z" fill="url(#h3-mavi)" opacity=".92"/><ellipse cx="81.6" cy="33" rx="1.5" ry="2.4" fill="#fff" opacity=".8"/>`;
+  if (ifade === 'sevindi') return `<path d="M14 20 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2Z M86 18 l1.6 4 l4 1.6 l-4 1.6 l-1.6 4 l-1.6 -4 l-4 -1.6 l4 -1.6Z" fill="url(#h3-sari)" stroke="#b97500" stroke-opacity=".5" stroke-width=".8" stroke-linejoin="round"/>`;
+  return '';
+}
+function arf3(ifade, o) {
+  const kafa = 'M37 19 H63 C77 19 85 27 85 41 V67 C85 81 77 89 63 89 H37 C23 89 15 81 15 67 V41 C15 27 23 19 37 19Z';
+  // kulak: yandan görünen disk (dış halka, koyu oluk, açık kapak)
+  const kulak = x => `${top(x, 53, 10, 'morkoyu', '#33267f')}<circle cx="${x}" cy="53" r="6.2" fill="#41338f" opacity=".7"/><circle cx="${x - .5}" cy="52.5" r="4.6" fill="url(#h3-mor)"/><circle cx="${x - 1.7}" cy="51.1" r="1.4" fill="#fff" opacity=".85"/>`;
+  return `<rect x="48.3" y="9" width="3.4" height="12" rx="1.2" fill="url(#h3-sap)"/>
+  ${o && o.balonsuz ? '' : `<circle cx="50" cy="8" r="9.5" fill="url(#h3-parla)" opacity=".7"/>${top(50, 8, 5.8, 'sari', '#a86a00')}${isik(48.2, 5.8, 2.6, 1.8, .95, -30)}`}
+  ${kulak(12)}${kulak(88)}
+  ${golge(19, 55, 5, 15, .6)}${golge(81, 55, 5, 15, .45)}
+  <path d="${kafa}" fill="url(#h3-mor)" stroke="#40319a" stroke-opacity=".55" stroke-width="1"/>
+  <path d="M82.6 46 V67 C82.6 79.4 75.4 86.6 63 86.6 H42" fill="none" stroke="url(#h3-kenarcizgi)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M19 68 C21 82 30 87 50 87 C70 87 79 82 81 68 C79 84 70 88 50 88 C30 88 21 84 19 68Z" fill="#e1d9ff" opacity=".3"/>
+  ${isik(33, 28.5, 18, 8.4, .7, -22)}${isik(27.5, 27.5, 6.4, 3.2, .85, -38)}
+  <!-- ekran: gömülü cam (üst kenarı gölgede, alt kenarı ışıkta) -->
+  <rect x="20.4" y="27.4" width="59.2" height="47.2" rx="17.6" fill="url(#h3-camkenar)"/>
+  <rect x="22.6" y="29.6" width="54.8" height="42.8" rx="15.4" fill="url(#h3-cam)"/>
+  <rect x="22.6" y="29.6" width="54.8" height="20" rx="15.4" fill="url(#h3-ustgolge)" opacity=".85"/>
+  ${isik(37, 39, 13, 6, .13, -24)}
+  ${arfYuz3(ifade)}
+  ${yanak(29, 62.5, 6.2, 3.8)}${yanak(71, 62.5, 6.2, 3.8)}
+  <path d="M27.3 39 Q29.3 33.8 36 33.2" stroke="#fff" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".5"/>
+  ${arfEk3(ifade)}`;
+}
+
+// ---------------------------------------------------------------- Kurbağa Kuki (100×100, portre)
+function kuki3() {
+  const kapak = (x, y, r) => `<path d="M${f1(x - r)} ${y} A${r} ${r} 0 0 1 ${f1(x + r)} ${y} A${f1(r * 1.35)} ${f1(r * 1.02)} 0 0 0 ${f1(x - r)} ${y}Z" fill="#4db458"/><path d="M${f1(x - r)} ${y} A${f1(r * 1.35)} ${f1(r * 1.02)} 0 0 1 ${f1(x + r)} ${y}" fill="none" stroke="#146b50" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>`;
+  return `${yer(50, 92.5, 41, 5)}
+  ${top(30, 33, 15.6, 'yesil', '#0f5a41')}${top(70, 33, 15.6, 'yesil', '#0f5a41')}
+  <ellipse cx="50" cy="62" rx="38.6" ry="29.6" fill="url(#h3-yesil)" stroke="#0f5a41" stroke-opacity=".5" stroke-width="1"/>
+  <ellipse cx="50" cy="62" rx="38.6" ry="29.6" fill="url(#h3-kenar)"/>
+  <!-- sırt benekleri -->
+  <ellipse cx="50" cy="40.5" rx="4.6" ry="2.6" fill="#1f8a55" opacity=".3"/><ellipse cx="42.6" cy="45.4" rx="2.6" ry="1.7" fill="#1f8a55" opacity=".26"/><ellipse cx="58" cy="45" rx="3" ry="1.8" fill="#1f8a55" opacity=".26"/>
+  ${golge(30, 46.5, 13, 4.6, .3)}${golge(70, 46.5, 13, 4.6, .3)}
+  <!-- çene altı: açık renk -->
+  <path d="M22.6 65.6 C31 73.6 69 73.6 77.4 65.6 C78.6 80 66.6 87.4 50 87.4 C33.4 87.4 21.4 80 22.6 65.6Z" fill="url(#h3-acikyesil)"/>
+  <path d="M17 60 C28 74.4 72 74.4 83 60" stroke="#146b50" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M24 67.6 C33 75.6 67 75.6 76 67.6" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".5"/>
+  <path d="M43.4 70.7 q6.6 4.6 13.2 0 q-6.6 2.2 -13.2 0Z" fill="#f06aa6" stroke="#bd3582" stroke-width=".7" stroke-linejoin="round"/>
+  <ellipse cx="45.4" cy="55.4" rx="1.5" ry="1.9" fill="#146b50"/><ellipse cx="54.6" cy="55.4" rx="1.5" ry="1.9" fill="#146b50"/>
+  <!-- gözler -->
+  <circle cx="30" cy="33.4" r="12.8" fill="#146b50" opacity=".5"/><circle cx="70" cy="33.4" r="12.8" fill="#146b50" opacity=".5"/>
+  ${goz(30, 33.6, 11.4, 1.5, 1.2)}${goz(70, 33.6, 11.4, -1.5, 1.2)}
+    ${yanak(21.5, 59, 7.4, 4.4)}${yanak(78.5, 59, 7.4, 4.4)}
+  ${isik(23.5, 22.6, 6.4, 3.4, .7, -38)}${isik(63.5, 22.6, 6.4, 3.4, .7, -38)}
+  ${isik(36, 51, 14, 5, .34, -10)}`;
+}
+
+// ---------------------------------------------------------------- gölet nesneleri (100×100)
+const NESNE3 = {
+  // kırmızı top: parlak küre
+  top: () => `${yer(52, 94, 28, 4.6)}${top(50, 52, 36, 'kirmizi', '#6f0f2a')}${isik(37, 37, 16, 10, .5, -38)}<ellipse cx="34.6" cy="35" rx="6.4" ry="3.2" fill="#fff" opacity=".85" transform="rotate(-38 34.6 35)"/><circle cx="27.4" cy="47" r="1.9" fill="#fff" opacity=".6"/>`,
+
+  // ördek yavrusu: tüylü, mat; gölgesi turuncuya döner
+  ordek: () => { const govde = 'M25 63 C25 49 39 45 49 51 C57 45 75 45 83 57 L92 49 C92 59 90 67 87 73 C83 83 68 87 54 87 C36 87 25 78 25 63Z';
+    return `${yer(56, 93.4, 29, 4.4)}
+    <g fill="url(#h3-turuncu)" stroke="#8a420a" stroke-opacity=".6" stroke-width=".9" stroke-linejoin="round"><path d="M47 84 v3 l-7 5 h15 l-3 -5 v-3Z"/><path d="M63 84 v3 l-7 5 h15 l-3 -5 v-3Z"/></g>
+    <path d="${govde}" fill="url(#h3-civciv)" stroke="#a8650a" stroke-opacity=".75" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="${govde}" fill="url(#h3-kenar)"/>
+    ${golge(42, 55.6, 15, 6, .5, 8)}
+    ${golge(66, 68.4, 15, 7.6, .4, 18)}
+    <path d="M52 62 C60 53 73 55 79 65 C71 76 58 75 52 62Z" fill="url(#h3-kanat)" stroke="#b9770e" stroke-opacity=".6" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M58 64 q6 3 12 1 M60 69 q5 2 9 1" stroke="#c98a16" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <path d="M55 61.4 C61 55.6 70 56.6 75.6 62.4" stroke="#fff6c2" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M33 19 q-1 -8 5 -9 q1 5 -1 9Z M39 18.6 q3 -7 9 -5 q-2 5 -6 7Z" fill="url(#h3-civciv)" stroke="#b9770e" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M22 37 C13 35.6 6.6 38.6 7.6 42.6 C9 47 16 47.6 23 44.6Z" fill="url(#h3-turuncu)" stroke="#8a420a" stroke-opacity=".6" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M9 42.4 q7 2 13 .2" stroke="#a8510c" stroke-width="1.5" fill="none" stroke-linecap="round"/>${isik(13.6, 38.6, 4.6, 1.7, .8, -8)}
+    <circle cx="37.6" cy="36" r="18.6" fill="url(#h3-civciv)" stroke="#a8650a" stroke-opacity=".75" stroke-width="1.2"/><circle cx="37.6" cy="36" r="18.6" fill="url(#h3-kenar)"/>
+    ${goz(33, 34, 6.6, .5, .6)}${yanak(40.6, 46.6, 5.4, 3.4)}
+    ${isik(30.5, 25, 8, 4.2, .6, -36)}${isik(58, 52.6, 12, 3.6, .4, 4)}` },
+
+  // mavi balık
+  balik_m: () => { const govde = 'M9 52 C13 34 40 24 60 32 C72 38 78 46 78 52 C78 58 72 66 60 72 C40 80 13 70 9 52Z';
+    return `<g fill="url(#h3-yuzgec)" stroke="#1b4fae" stroke-opacity=".55" stroke-width="1" stroke-linejoin="round">
+      <path d="M72 52 C78 44 86 37 95 33 C92 42 90 47 90 52 C90 57 92 62 95 71 C86 67 78 60 72 52Z"/>
+      <path d="M35 32 C39 21 50 13 61 15 C58 21 59 27 64 33Z"/><path d="M55 73 C59 82 67 84 73 79 C69 75 69 71 69 66Z"/></g>
+    <path d="M81 45 L89 39 M82 52 H89.4 M81 59 L89 65 M44 27 L50 18 M52 28 L56 20" stroke="#1b4fae" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+    <path d="M80.6 43.4 L88 38 M43.4 26 L49 17.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+    <path d="${govde}" fill="url(#h3-balikmavi)" stroke="#173a8a" stroke-opacity=".7" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M10.6 57 C19 71 43 77.6 60 71.4 C70 66.6 76 60 77.4 55.4 C66 63 38 69.6 10.6 57Z" fill="#e3f2ff" opacity=".5"/>
+    <path d="${govde}" fill="url(#h3-kenar)"/>
+    <path d="M41 37 Q47.4 52 41 67" stroke="#1b4fae" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M42.4 38 Q48.6 52 42.4 66" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".45"/>
+    <path d="M50.6 43 q4.4 4.4 0 8.8 M59.4 41 q4.6 5.4 0 10.8 M55 56 q4.2 4 0 8 M65.6 49 q3.6 4.2 0 8.4" stroke="#1b4fae" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".55"/>
+    ${golge(53, 63.4, 9, 4, .4, 20)}
+    <path d="M45 57.6 C51 53.6 59 55.4 61.4 61.6 C55.4 66 49 64.4 45 57.6Z" fill="url(#h3-yuzgec)" stroke="#1b4fae" stroke-opacity=".6" stroke-width=".9" stroke-linejoin="round"/>
+    ${goz(27, 46, 8.6, -.6, .6)}${yanak(29.6, 60, 5, 3)}
+    <path d="M12.6 57 q4.6 3.8 9.4 1" stroke="#173a8a" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    ${isik(40, 37, 18, 4, .5, -11)}` },
+
+  // eski lastik: 3/4 bakış; mat kauçuk, ortası delik
+  lastik: () => { const dis = [-66, -52, -38, -24, -10, 4, 18, 32, 46, 60].map(t => { const r = t * Math.PI / 180, y = 52 + 39 * Math.sin(r), x1 = 44 + 29 * Math.cos(r), x2 = 57 + 29 * Math.cos(r), e = t < 0 ? -2.4 : 2.4;
+      return `<path d="M${f1(x1 + 1)} ${f1(y + e)} L${f1(x2)} ${f1(y)}" stroke="#0b0e12" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><path d="M${f1(x1 + 1.4)} ${f1(y + e - 1.5)} L${f1(x2 - .6)} ${f1(y - 1.5)}" stroke="#aab5c2" stroke-width=".8" stroke-linecap="round" opacity="${t < 10 ? .5 : .2}"/>` }).join('');
+    return `${yer(53, 95, 31, 4.6)}<g transform="rotate(-7 50 52)">
+    <path fill-rule="evenodd" d="M43 13 H57 A29 39 0 0 1 57 91 H43 A29 39 0 0 1 43 13Z M57 32 A14 20 0 0 1 57 72 A14 20 0 0 1 57 32Z" fill="url(#h3-lastikdis)" stroke="#0b0e12" stroke-opacity=".7" stroke-width="1.1" stroke-linejoin="round"/>
+    ${dis}
+    <path d="M84.2 36 A29 39 0 0 1 85.4 60" stroke="#c3ccd7" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".35"/>
+    <path fill-rule="evenodd" d="M44 32 A14 20 0 0 1 44 72 A14 20 0 0 1 44 32Z M57 32 A14 20 0 0 1 57 72 A14 20 0 0 1 57 32Z" fill="url(#h3-lastikic)"/>
+    <path fill-rule="evenodd" d="M44 13 A29 39 0 0 1 44 91 A29 39 0 0 1 44 13Z M44 32 A14 20 0 0 1 44 72 A14 20 0 0 1 44 32Z" fill="url(#h3-lastikon)" stroke="#0b0e12" stroke-opacity=".7" stroke-width="1.1"/>
+    <path d="M44 25 A20.5 27 0 0 1 44 79 A20.5 27 0 0 1 44 25Z" fill="none" stroke="#1f262d" stroke-width="1.7" opacity=".75"/>
+    <path d="M44 26.4 A19.4 25.6 0 0 1 44 77.6 A19.4 25.6 0 0 1 44 26.4Z" fill="none" stroke="#c9d2dc" stroke-width=".8" opacity=".3"/>
+    <path d="M52 37 A14 20 0 0 1 52 67" stroke="#d5dde6" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".45" transform="translate(4.6 0)"/>
+    <path d="M20.4 42 A25.4 35 0 0 1 37 18.6" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round" opacity=".3"/>
+    ${isik(29, 31, 11, 6, .5, -52)}
+    <path d="M62 80 A29 39 0 0 1 46 90" stroke="#cfd8e2" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".3"/></g>` },
+};
+return { DEFS, RENK, bidik3, arf3, arfYuz3, arfEk3, kuki3, NESNE3, yer, isik, golge, parlak, top, goz, yanak, st, rad, lin, kure, f1 };
+})();
+const B2=(function(H){
+// Bidik · hacimli çizim dili, 2. bölüm: altı dost (Kiko, Bal, Fındık, Kara, Işıl, Pıtır). TASLAK, oyunda değil.
+// hacim-kit.js'teki ortak parçaları kullanır; kendi renk geçişlerini DEFS'e ekler.
+const { yer, isik, golge, top, goz, yanak, st, rad, lin, kure, f1 } = H;
+
+const RENK2 = {
+  kahve: ['#d2a678', '#ad7c46', '#8a5a2b', '#5c3816', '#42270d'],
+  ten: ['#ffffff', '#fff1dd', '#f6dcbd', '#e0b488', '#c9976a'],
+  burun: ['#9a7660', '#5e3e2e', '#3b2418', '#1c1009', '#100804'],
+  komur: ['#858da0', '#4d5364', '#2b2f3a', '#13151b', '#090a0e'],
+  tarcin: ['#ffd9b0', '#f2a868', '#d9813f', '#a6521a', '#823d10'],
+  kizil: ['#f4b47c', '#dc8a4a', '#c26a2c', '#8c4212', '#6a300a'],
+  findik: ['#ecc49a', '#cf9a62', '#b5743c', '#824e1e', '#603812'],
+  karga: ['#93a0b8', '#5f6a80', '#3f4858', '#202633', '#131824'],
+  gri: ['#c4cddd', '#93a0b8', '#6c7890', '#48536c', '#353f55'],
+  gaga: ['#fff0c0', '#ffd066', '#f2b33d', '#cc8410', '#a26208'],
+  zumrut: ['#b4f4d0', '#56d496', '#22a165', '#0d7044', '#085434'],
+  gece: ['#8a9ee0', '#4f63a8', '#2b3a6e', '#151f48', '#0d1534'],
+  mavimor: ['#b4c3f2', '#7a8fd2', '#4a5d9c', '#2a3870', '#1b2652'],
+  hasir: ['#fff6cf', '#fbe39a', '#f2cf6b', '#cd9d34', '#ab7c20'],
+  kirmizibant: ['#ff9a8e', '#f2675c', '#e8443a', '#b02a24', '#8c1e1a'],
+};
+const EK = `
+${Object.entries(RENK2).map(([k, c]) => kure('h3-' + k, c)).join('\n')}
+${lin('h3-kanatcam', 0, 0, 1, 1, [st(0, '#ffffff', .96), st(.55, '#e2f3ff', .92), st(1, '#b6dcfb', .9)])}
+${lin('h3-kulakic', 0, 0, 0, 1, [st(0, '#ffd9e8'), st(.6, '#f8b4d0'), st(1, '#e88db4')])}
+${lin('h3-serit', 0, 0, 1, 0, [st(0, '#5a6072'), st(.3, '#2b2f3a'), st(1, '#0c0d12')])}
+${rad('h3-fener', .5, .5, .5, [st(0, '#fffef2'), st(.4, '#fff07a'), st(.8, '#ffd21f'), st(1, '#f5a800')], .38, .32)}
+${rad('h3-fenerisik', .5, .5, .5, [st(0, '#fff38a', .85), st(.45, '#ffe14d', .4), st(1, '#ffe14d', 0)])}
+`;
+const DEFS = H.DEFS.replace('</defs>', EK + '</defs>');
+
+const edge = (c, a, w) => `stroke="${c}" stroke-opacity="${a == null ? .6 : a}" stroke-width="${w || 1}" stroke-linejoin="round"`;
+const agiz = (x, y, w, c, sw) => `<path d="M${x - w / 2} ${y} q${w / 2} ${f1(w * .55)} ${w} 0" stroke="${c || '#16324a'}" stroke-width="${sw || 2.2}" fill="none" stroke-linecap="round"/>`;
+const kirpik = (x, y, r) => `<path d="M${f1(x - r * .9)} ${f1(y - r * .75)} l-2.4 -2.2 M${f1(x - r * .35)} ${f1(y - r * 1.05)} l-1.2 -3 M${f1(x + r * .35)} ${f1(y - r * 1.05)} l1.2 -3" stroke="#16324a" stroke-width="1.7" stroke-linecap="round" fill="none"/>`;
+
+// ---------------------------------------------------------------- Kirpi Kiko
+function kiko3() {
+  const A = [[8, 58], [10, 42], [18, 28], [30, 18], [42, 12], [54, 10], [66, 12], [76, 18], [86, 28], [92, 42], [92, 60]];   // diken uçları
+  const V = [[12, 72], [16, 54], [20, 40], [28, 30], [38, 24], [48, 20], [58, 20], [68, 24], [78, 30], [84, 40], [86, 54], [88, 72]];   // aralar
+  const diken = 'M' + V[0].join(' ') + A.map((a, i) => ` L${a.join(' ')} L${V[i + 1].join(' ')}`).join('') + ' Z';
+  // her dikenin ışığa bakan ve gölgede kalan yüzü (uçtan tabanın ortasına sırt çizgisi)
+  let yuz = '';
+  A.forEach((a, i) => { const l = V[i], r = V[i + 1], m = [(l[0] + r[0]) / 2, (l[1] + r[1]) / 2], c = [50, 62];
+    const mi = [m[0] + (c[0] - m[0]) * .18, m[1] + (c[1] - m[1]) * .18];
+    yuz += `<path d="M${a.join(' ')} L${l.join(' ')} L${f1(mi[0])} ${f1(mi[1])}Z" fill="#f3cfa0" opacity="${i < 6 ? .34 : .14}"/><path d="M${a.join(' ')} L${r.join(' ')} L${f1(mi[0])} ${f1(mi[1])}Z" fill="#2a1606" opacity="${i < 5 ? .16 : .3}"/>` });
+  return `${yer(50, 91.6, 36, 4.6)}
+  <path d="${diken}" fill="url(#h3-kahve)" ${edge('#2f1a08', .65, 1.1)}/>
+  ${yuz}
+  <path d="${diken}" fill="url(#h3-kenar)"/>
+  <ellipse cx="50" cy="60" rx="34" ry="30" fill="url(#h3-golge)" opacity=".55"/>
+  <ellipse cx="50" cy="62" rx="31" ry="27" fill="url(#h3-ten)" ${edge('#9a6a3e', .6, 1)}/>
+  <ellipse cx="50" cy="62" rx="31" ry="27" fill="url(#h3-kenar)"/>
+  ${golge(50, 40.6, 24, 5.4, .3)}
+  ${top(19, 60, 6.2, 'ten', '#9a6a3e')}${top(81, 60, 6.2, 'ten', '#9a6a3e')}
+  ${goz(39, 58, 7.5, .9, .8)}${goz(61, 58, 7.5, -.9, .8)}
+  <ellipse cx="50" cy="71" rx="5.7" ry="4.7" fill="url(#h3-burun)"/>${isik(48.2, 69.2, 2.3, 1.4, .9, -20)}
+  ${agiz(50, 78, 12, '#3b2418')}
+  ${yanak(30, 70.5, 7.2, 4.5)}${yanak(70, 70.5, 7.2, 4.5)}
+  ${isik(38, 47, 13, 5, .5, -14)}`;
+}
+
+// ---------------------------------------------------------------- Arı Bal
+function bal3() {
+  const kanat = (cx, rot) => `<g transform="rotate(${rot} ${cx} 34)"><ellipse cx="${cx}" cy="34" rx="17" ry="11" fill="url(#h3-kanatcam)" ${edge('#5f9fd2', .7, 1)}/><path d="M${cx - 12} 34 H${cx + 12} M${cx - 8} 29.6 Q${cx} 32 ${cx + 9} 30 M${cx - 8} 38.4 Q${cx} 36 ${cx + 9} 38" stroke="#8fc4ea" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".7"/><ellipse cx="${cx - 6}" cy="29.6" rx="6" ry="2.2" fill="#fff" opacity=".9"/></g>`;
+  const anten = (d, d2, bx) => `<path d="${d}" stroke="#13151b" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="${d2}" stroke="#858da0" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".8"/>${top(bx, 8, 4.3, 'komur', '#000')}${isik(bx - 1.3, 6.5, 1.7, 1.1, .8, -30)}`;
+  return `${kanat(27, -28)}${kanat(73, 28)}
+  ${anten('M40 24 Q34 10 26 8', 'M39.4 22 Q34 11 27.6 8.8', 26)}${anten('M60 24 Q66 10 74 8', 'M59.4 22.6 Q64.4 11.6 71.6 8.6', 74)}
+  <circle cx="50" cy="58" r="33" fill="url(#h3-sari)" ${edge('#9a5e00', .6, 1.1)}/>
+  <path d="M18.9 47 Q50 55 81.1 47 A33 33 0 0 1 83 58 Q50 66 17 58 A33 33 0 0 1 18.9 47Z M18.6 68 Q50 80 81.4 68 A33 33 0 0 1 76.2 78 Q50 90 23.8 78 A33 33 0 0 1 18.6 68Z" fill="url(#h3-serit)"/>
+  <circle cx="50" cy="58" r="33" fill="url(#h3-kenar)"/>
+  ${isik(37, 39, 18, 10, .55, -30)}<ellipse cx="33" cy="36.4" rx="5.4" ry="2.5" fill="#fff" opacity=".8" transform="rotate(-34 33 36.4)"/>
+  ${goz(40, 52, 7.5, .8, .6)}${goz(60, 52, 7.5, -.8, .6)}${kirpik(40, 52, 7.5)}${kirpik(60, 52, 7.5)}
+  ${agiz(50, 66, 12)}
+  ${yanak(29, 62.5, 6.8, 4.3)}${yanak(71, 62.5, 6.8, 4.3)}`;
+}
+
+// ---------------------------------------------------------------- Sincap Fındık
+function findik3() {
+  const kuyruk = 'M66 90 C96 86 102 44 84 26 C70 14 56 24 62 38 C74 50 80 66 66 80Z';
+  return `${yer(48, 95.6, 34, 3.8)}
+  <path d="${kuyruk}" fill="url(#h3-kizil)" ${edge('#4f2206', .65, 1.1)}/>
+  <path d="M74 84 C90 76 92 50 82 38" stroke="#f8c08a" stroke-width="5.4" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M75.6 81 C88 73 89.6 52 82 41" stroke="#fff0dc" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".6"/>
+  <path d="${kuyruk}" fill="url(#h3-kenar)"/>
+  <path d="M26 30 L21 8 L37 22Z M62 30 L67 8 L51 22Z" fill="url(#h3-kizil)" ${edge('#4f2206', .65, 1)}/>
+  <path d="M27 26 L25 15 L32 22Z M61 26 L63 15 L56 22Z" fill="#f6bca8"/><path d="M27 26 L26.2 20.4 L30 23.6Z M61 26 L61.8 20.4 L58 23.6Z" fill="#c9806a" opacity=".5"/>
+  ${golge(60, 60, 14, 22, .4)}
+  <ellipse cx="44" cy="52" rx="27" ry="28" fill="url(#h3-tarcin)" ${edge('#6e330c', .6, 1.1)}/>
+  <ellipse cx="44" cy="52" rx="27" ry="28" fill="url(#h3-kenar)"/>
+  <ellipse cx="44" cy="65.4" rx="15.4" ry="12.4" fill="url(#h3-krem)" stroke="#d6a27a" stroke-opacity=".5" stroke-width=".7"/>
+  <ellipse cx="44" cy="59" rx="4.9" ry="3.9" fill="url(#h3-burun)"/>${isik(42.5, 57.6, 2, 1.2, .9, -20)}
+  ${goz(33, 46, 6.9, .8, .7)}${goz(55, 46, 6.9, -.8, .7)}
+  ${agiz(44, 69, 9, '#3b2418', 2)}
+  ${yanak(25.6, 58.4, 6, 3.8)}${yanak(62.4, 58.4, 6, 3.8)}
+  ${isik(33, 33.6, 13, 6.4, .5, -24)}
+  <!-- palamut ve pençeler -->
+  ${golge(42, 91, 15, 5, .45)}
+  <ellipse cx="42" cy="86" rx="9" ry="10" fill="url(#h3-findik)" ${edge('#4a2a0c', .65, 1)}/>${isik(38.6, 85, 2.4, 3.6, .6, 10)}
+  <path d="M32 82 Q42 71 52 82Z" fill="url(#h3-kahve)" ${edge('#2f1a08', .7, 1)}/>
+  <path d="M35.4 80.6 Q42 74.6 48.6 80.6 M38 78 l2 2.6 M42 76.6 v3 M46 78 l-2 2.6" stroke="#42270d" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".6"/>
+  ${top(30, 86, 6.2, 'tarcin', '#6e330c')}${top(56, 86, 6.2, 'tarcin', '#6e330c')}`;
+}
+
+// ---------------------------------------------------------------- Karga Kara
+function kara3() {
+  const govde = 'M50 12 C26 12 16 36 18 60 C20 82 34 94 50 94 C66 94 80 82 82 60 C84 36 74 12 50 12Z';
+  const atki = 'M20 73 C34 84 66 84 80 73 L80 81 C66 94 34 94 20 81Z';
+  return `${yer(50, 95.4, 31, 3.8)}
+  <path d="M38 16 Q42 2 50 10 Q56 0 62 14Z" fill="url(#h3-karga)" ${edge('#0a0d14', .65, 1)}/>
+  <path d="${govde}" fill="url(#h3-karga)" ${edge('#0a0d14', .65, 1.1)}/>
+  <ellipse cx="50" cy="70" rx="20" ry="16" fill="url(#h3-gri)"/>
+  <path d="M37 76 q3 2.4 6 0 M57 76 q3 2.4 6 0 M47 79.6 q3 2.4 6 0" stroke="#353f55" stroke-width="1" fill="none" stroke-linecap="round" opacity=".55"/>
+  <path d="${govde}" fill="url(#h3-kenar)"/>
+  ${isik(37, 28, 15, 9, .34, -30)}<ellipse cx="33" cy="25" rx="5" ry="2.3" fill="#cfe0ff" opacity=".55" transform="rotate(-36 33 25)"/>
+  ${goz(38, 44, 8.5, .9, .8)}${goz(62, 44, 8.5, -.9, .8)}
+  <path d="M41 56 L59 56 L50 73Z" fill="url(#h3-gaga)" ${edge('#7a4a04', .75, 1)}/>
+  <path d="M44 60 L56 60" stroke="#a26208" stroke-width="1.4" stroke-linecap="round"/><path d="M43.4 57.6 L50 57.6" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>
+  ${yanak(27, 58.4, 6.6, 4.2)}${yanak(73, 58.4, 6.6, 4.2)}
+  ${golge(50, 71.6, 30, 4, .5)}
+  <path d="${atki}" fill="url(#h3-zumrut)" ${edge('#053d26', .7, 1)}/>
+  <path d="M22 75.6 C35 85.4 65 85.4 78 75.6" stroke="#c9f8de" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M33 80.6 l-1 8 M47 84.4 v8.6 M62 82.6 l1.6 8" stroke="#085434" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
+  ${golge(80, 90, 9, 4, .45)}
+  <path d="M72 80 L88 86 L78 95Z" fill="url(#h3-zumrut)" ${edge('#053d26', .7, 1)}/>`;
+}
+
+// ---------------------------------------------------------------- Ateşböceği Işıl
+function isil3() {
+  const kanat = (cx, rot) => `<g transform="rotate(${rot} ${cx} 48)"><ellipse cx="${cx}" cy="48" rx="14" ry="21" fill="url(#h3-kanatcam)" ${edge('#5f9fd2', .7, 1)}/><path d="M${cx} 30 V66 M${cx - 5} 36 Q${cx - 2} 48 ${cx - 5} 60 M${cx + 5} 36 Q${cx + 2} 48 ${cx + 5} 60" stroke="#8fc4ea" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".65"/><ellipse cx="${cx - 4}" cy="36" rx="3" ry="7" fill="#fff" opacity=".9"/></g>`;
+  const anten = (d, d2, bx) => `<path d="${d}" stroke="#0d1534" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="${d2}" stroke="#8a9ee0" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".8"/><circle cx="${bx}" cy="6" r="7" fill="url(#h3-fenerisik)" opacity=".8"/><circle cx="${bx}" cy="6" r="3.9" fill="url(#h3-fener)" ${edge('#b97c00', .6, .7)}/>`;
+  return `<circle cx="50" cy="82" r="26" fill="url(#h3-fenerisik)"/>
+  ${kanat(25, -22)}${kanat(75, 22)}
+  ${anten('M42 20 Q36 6 30 6', 'M41.4 18.4 Q36.4 7.4 31.4 6.8', 30)}${anten('M58 20 Q64 6 70 6', 'M57.4 19 Q62 8 68.6 6.6', 70)}
+  <ellipse cx="50" cy="58" rx="21" ry="25" fill="url(#h3-mavimor)" ${edge('#0d1534', .65, 1.1)}/>
+  <path d="M30.6 62 Q50 68 69.4 62 M32.6 70 Q50 76 67.4 70" stroke="#1b2652" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".5"/>
+  <ellipse cx="50" cy="58" rx="21" ry="25" fill="url(#h3-kenar)"/>
+  <ellipse cx="50" cy="74" rx="17" ry="9" fill="url(#h3-fenerisik)" opacity=".75"/>
+  <circle cx="50" cy="82" r="11.2" fill="url(#h3-fener)" ${edge('#b97c00', .6, 1)}/>
+  <ellipse cx="46" cy="77.6" rx="3.6" ry="2.2" fill="#fff" opacity=".95" transform="rotate(-30 46 77.6)"/>
+  <path d="M44.6 86 q5.4 5 10.8 0" stroke="#fff9c4" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>
+  ${golge(50, 52.6, 16, 4.6, .45)}
+  <circle cx="50" cy="36" r="18" fill="url(#h3-gece)" ${edge('#070c24', .65, 1.1)}/>
+  <circle cx="50" cy="36" r="18" fill="url(#h3-kenar)"/>
+  ${isik(42, 25.6, 9, 4.8, .5, -28)}
+  ${goz(43, 35, 6.4, .7, .6)}${goz(57, 35, 6.4, -.7, .6)}
+  ${yanak(36.6, 44, 5, 3.2)}${yanak(63.4, 44, 5, 3.2)}
+  <path d="M45 45 q5 4 10 0" stroke="#fff" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
+}
+
+// ---------------------------------------------------------------- Tavşan Pıtır
+function pitir3() {
+  const kulak = cx => `<ellipse cx="${cx}" cy="22" rx="9.6" ry="22" fill="url(#h3-ak)" ${edge('#6f84a2', .7, 1.1)}/><ellipse cx="${cx}" cy="24" rx="4.6" ry="15" fill="url(#h3-kulakic)"/><ellipse cx="${cx - 1.2}" cy="16" rx="1.4" ry="6" fill="#fff" opacity=".55"/>`;
+  const papatya = `<g transform="translate(62 40)">${[0, 60, 120, 180, 240, 300].map(a => `<ellipse cx="0" cy="-3.9" rx="2.1" ry="2.9" fill="#fff" stroke="#8ea3bd" stroke-width=".5" transform="rotate(${a})"/>`).join('')}${top(0, 0, 2.3, 'sari', '#a86a00')}</g>`;
+  return `${kulak(36)}${kulak(64)}
+  <ellipse cx="50" cy="67" rx="29" ry="26" fill="url(#h3-ak)" ${edge('#6f84a2', .7, 1.1)}/>
+  <path d="M23 74 C30 90 70 90 77 74 C70 87.6 30 87.6 23 74Z" fill="#b9c7dc" opacity=".5"/>
+  ${golge(50, 50.6, 27, 5.6, .42)}
+  <path d="M13 46 C20 33 80 33 87 46 C80 51 20 51 13 46Z" fill="url(#h3-hasir)" ${edge('#7a5810', .7, 1)}/>
+  <path d="M17.6 45.6 C28 39.6 72 39.6 82.4 45.6" stroke="#ab7c20" stroke-width=".9" fill="none" opacity=".5"/><path d="M22 47.6 C34 44 66 44 78 47.6" stroke="#fff6cf" stroke-width="1" fill="none" opacity=".6"/>
+  <rect x="33" y="33" width="34" height="12" rx="5" fill="url(#h3-hasir)" ${edge('#7a5810', .7, 1)}/>
+  <path d="M37 36.4 H63 M39 39 H61" stroke="#cd9d34" stroke-width=".8" stroke-linecap="round" opacity=".6"/>
+  <rect x="33.4" y="41.4" width="33.2" height="3.5" fill="url(#h3-kirmizibant)"/><path d="M34.6 42.2 H56" stroke="#ffc4ba" stroke-width=".8" opacity=".8"/>
+  ${papatya}
+  ${goz(39, 62, 7.5, .9, .8)}${goz(61, 62, 7.5, -.9, .8)}
+  <path d="M46 72 L54 72 L50 77Z" fill="url(#h3-pembe)" ${edge('#96266f', .6, .8)}/>${isik(48.4, 73.2, 1.8, 1, .85)}
+  <path d="M50 77 V81 M43 83 q7 5 14 0" stroke="#16324a" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+  <path d="M26 72 l-10 -2 M26 76 l-10 2 M74 72 l10 -2 M74 76 l10 2" stroke="#9fb0c6" stroke-width="1.5" stroke-linecap="round"/>
+  ${yanak(31, 74.4, 6.8, 4.3)}${yanak(69, 74.4, 6.8, 4.3)}
+  ${isik(38, 53, 14, 5, .5, -12)}`;
+}
+
+return Object.assign({}, H, { DEFS, RENK2, kiko3, bal3, findik3, kara3, isil3, pitir3, edge, agiz, kirpik });
+})(B1);
+const B3=(function(H){
+// Bidik · hacimli çizim dili, 3. bölüm: gölet nesnelerinin kalanı (on iki nesne) + teknedeki Arf. TASLAK, oyunda değil.
+const { yer, isik, golge, top, goz, yanak, st, rad, lin, kure, f1, edge, agiz } = H;
+
+const RENK3 = {
+  balikturuncu: ['#ffeed6', '#ffc888', '#ff9a2e', '#d2600e', '#a8480a'],
+  yesilkoyu: ['#c6f09a', '#74cd66', '#3f9a45', '#1b6a3a', '#104e32'],
+  kabuk: ['#b0ebaa', '#66c472', '#3f9a4c', '#1c6932', '#124c27'],
+  kaplumten: ['#f0ffda', '#ccf0b0', '#a6d98a', '#6cb25c', '#4c9446'],
+  yaprak: ['#b4efb0', '#6fd082', '#49b463', '#237f3f', '#175f30'],
+  oyuncaksari: ['#fffbd0', '#ffec7a', '#ffd21f', '#f09a00', '#cc7400'],
+  krempatik: ['#ffffff', '#fff6df', '#ffe3ad', '#e0b070', '#c08c4a'],
+};
+const sil = (id, c) => lin(id, 0, 0, 1, 0, [st(0, c[0]), st(.1, c[1]), st(.2, c[2]), st(.36, c[3]), st(.72, c[4]), st(.94, c[5]), st(1, c[4])]);   // silindir: koyu kenar, açık, parlama, renk, gölge, yansıma
+const EK = `
+${Object.entries(RENK3).map(([k, c]) => kure('h3-' + k, c)).join('\n')}
+${sil('h3-sise-m', ['#8fbfe2', '#dff2ff', '#ffffff', '#cfeafc', '#9ccdee', '#c4e4fa'])}
+${sil('h3-sise-y', ['#93cfa6', '#e2f8ea', '#ffffff', '#cdeed8', '#9dd6b0', '#c2ecd0'])}
+${sil('h3-etiket-m', ['#184f99', '#5aa2ea', '#8cc2f6', '#2f7fd8', '#1b56a8', '#3b86dc'])}
+${sil('h3-etiket-y', ['#155c2c', '#55bd72', '#8fdca4', '#2e8a48', '#1b6832', '#39995a'])}
+${sil('h3-teneke-k', ['#8f1736', '#f8705f', '#ffc0b4', '#e8443a', '#b3213b', '#d94a4a'])}
+${sil('h3-teneke-y', ['#145c3a', '#62cd80', '#bff0cc', '#3fae5f', '#1f7f46', '#44b168'])}
+${sil('h3-metal', ['#7d8a99', '#e6ecf2', '#ffffff', '#c9d3de', '#8d99a8', '#b9c5d2'])}
+${lin('h3-metalust', 0, 0, 0, 1, [st(0, '#fbfcfd'), st(.5, '#d5dde6'), st(1, '#a3afbd')])}
+${lin('h3-metalic', 0, 0, 0, 1, [st(0, '#7d8a99'), st(1, '#c5cfda')])}
+${lin('h3-terlikust', 0, 0, 1, 1, [st(0, '#ffcb8a'), st(.45, '#f79a3a'), st(1, '#d9741a')])}
+${lin('h3-terlikyan', 0, 0, 0, 1, [st(0, '#c06814'), st(1, '#8a4408')])}
+${lin('h3-poset', 0, 0, 1, 1, [st(0, '#ffffff'), st(.45, '#eef3f9'), st(1, '#bccadc')])}
+${lin('h3-yuzgec-t', 0, 0, 1, 1, [st(0, '#ffe6bd'), st(.5, '#ffb85c'), st(1, '#e6781a')])}
+${lin('h3-petal', 0, 0, 0, 1, [st(0, '#ffd9ea'), st(.55, '#f48fbd'), st(1, '#d95a9c')])}
+${lin('h3-petal2', 0, 0, 0, 1, [st(0, '#ffffff'), st(.6, '#fbd3e5'), st(1, '#f09cc4')])}
+${lin('h3-ahsap', 0, 0, 0, 1, [st(0, '#d99a62'), st(.5, '#b97a44'), st(1, '#8a5528')])}
+${lin('h3-kol', 0, 0, 0, 1, [st(0, '#cfc5fb'), st(.5, '#a596ea'), st(1, '#6a58cc')])}
+`;
+const DEFS = H.DEFS.replace('</defs>', EK + '</defs>');
+// kalın çizgi "boru": koyu dış, renk, ince ışık
+const boru = (d, dis, renk, ac, w) => `<path d="${d}" fill="none" stroke="${dis}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${renk}" stroke-width="${f1(w * .68)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${ac}" stroke-width="${f1(w * .18)}" stroke-linecap="round" stroke-linejoin="round" opacity=".7" transform="translate(-.5 -.6)"/>`;
+
+// ---- plastik şişe: saydam gövde, renkli kapak ve etiket ----
+function sise3(v) { const g = 'M43 20.5 H57 V25 C66 28 70 34 70 42 V86 C70 91 66 94 61 94 H39 C34 94 30 91 30 86 V42 C30 34 34 28 43 25Z', koyu = v === 'm' ? '#184f99' : '#155c2c', kenar = v === 'm' ? '#4f8fc4' : '#4f9f6c';
+  return `${yer(50, 95, 23, 4.2)}
+  <rect x="40" y="4" width="20" height="12.5" rx="3.2" fill="url(#h3-etiket-${v})" ${edge(koyu, .7, 1)}/>
+  <path d="M44 6.4 V14.4 M47 6.4 V14.4 M50 6.4 V14.4 M53 6.4 V14.4 M56 6.4 V14.4" stroke="${koyu}" stroke-width=".9" opacity=".45"/><path d="M41.4 5.6 H58.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+  <rect x="41.5" y="15.6" width="17" height="5.4" rx="2" fill="url(#h3-sise-${v})" ${edge(kenar, .8, .9)}/>
+  <path d="${g}" fill="url(#h3-sise-${v})" ${edge(kenar, .85, 1.1)}/>
+  <path d="M31 40 Q50 45.5 69 40 M31 77.5 Q50 83 69 77.5 M31 84 Q50 89.5 69 84" stroke="${kenar}" stroke-width="1.1" fill="none" opacity=".55"/>
+  <path d="M31 41.4 Q50 46.9 69 41.4 M31 78.9 Q50 84.4 69 78.9 M31 85.4 Q50 90.9 69 85.4" stroke="#fff" stroke-width=".9" fill="none" opacity=".8"/>
+  <path d="M30.4 51 Q50 54 69.6 51 V70 Q50 73 30.4 70Z" fill="url(#h3-etiket-${v})"/>
+  <path d="M35 61.5 q4.6 -4.6 9.2 0 t9.2 0 t9.2 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".95"/>
+  <path d="M36.6 30.6 V47 M36.6 75 V89" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".9"/>
+  <path d="M65.6 34 C67 37 67.6 40 67.6 44 V48 M67.6 74 V86" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7" fill="none"/>`; }
+
+// ---- ezik teneke: boyalı metal, üstü gümüş ----
+function teneke3(v) { const g = 'M30 24 C30 19.5 70 19.5 70 24 L68 44 L73 52 L67 60 L70 84 C70 92.5 30 92.5 30 84 L33 61 L27 52 L32 44Z', koyu = v === 'k' ? '#6f0f2a' : '#0f4a2e', golgeR = v === 'k' ? '#8f1736' : '#145c3a', acik = v === 'k' ? '#ffd0c6' : '#d2f5dc';
+  return `${yer(53, 95, 24, 4.2)}<g transform="rotate(-8 50 55)">
+  <path d="${g}" fill="url(#h3-teneke-${v})" ${edge(koyu, .7, 1.1)}/>
+  <path d="M57 22 C64 21 70 22 70 24 L68 44 L73 52 L67 60 L70 84 C70 89.6 62 91.6 53 91.8 C59 88 61.5 84 60.6 78 L58.6 60 L63.6 52 L59.6 44Z" fill="${golgeR}" opacity=".45"/>
+  <path d="M32 44 L44 49 L55 45 L68 44 M27 52 L40 56.5 L54 52 L73 52 M33 61 L46 63.5 L67 60" stroke="${golgeR}" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/>
+  <path d="M32.6 45.6 L44 50.4 L55 46.4 M28.4 53.4 L40 57.9 L54 53.4 M33.6 62.4 L46 64.9" stroke="${acik}" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity=".75"/>
+  <path d="M31.4 82 C37 87.6 63 87.6 68.6 82 L69.4 86 C64 91 36 91 30.6 86Z" fill="url(#h3-metal)"/>
+  <path d="M36.6 29 L35.6 42 M35.6 64 L34.6 79" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <ellipse cx="50" cy="23.4" rx="20" ry="6.4" fill="url(#h3-metalust)" ${edge('#5a6675', .8, 1)}/>
+  <ellipse cx="50" cy="23.8" rx="14.6" ry="4" fill="url(#h3-metalic)"/>
+  <ellipse cx="45" cy="24.2" rx="4.6" ry="1.9" fill="#2a323b"/>
+  <path d="M49 22.6 q6 -5.4 11 -1.4 q-2.4 4.4 -9 3.4Z" fill="url(#h3-metalust)" ${edge('#5a6675', .8, .8)}/>
+  <path d="M32 22.6 Q40 18.6 50 18.4" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".9"/></g>`; }
+
+// ---- balık (renk seçenekli) ----
+function balik3(v) { const m = v === 'm', govde = 'M9 52 C13 34 40 24 60 32 C72 38 78 46 78 52 C78 58 72 66 60 72 C40 80 13 70 9 52Z';
+  const koyu = m ? '#1b4fae' : '#b0500a', kenar = m ? '#173a8a' : '#8a3c06', yz = m ? 'h3-yuzgec' : 'h3-yuzgec-t', gv = m ? 'h3-balikmavi' : 'h3-balikturuncu', karin = m ? '#e3f2ff' : '#fff2e0';
+  return `<g fill="url(#${yz})" ${edge(koyu, .6, 1)}>
+    <path d="M72 52 C78 44 86 37 95 33 C92 42 90 47 90 52 C90 57 92 62 95 71 C86 67 78 60 72 52Z"/>
+    <path d="M35 32 C39 21 50 13 61 15 C58 21 59 27 64 33Z"/><path d="M55 73 C59 82 67 84 73 79 C69 75 69 71 69 66Z"/></g>
+  <path d="M81 45 L89 39 M82 52 H89.4 M81 59 L89 65 M44 27 L50 18 M52 28 L56 20" stroke="${koyu}" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>
+  <path d="M80.6 43.4 L88 38 M43.4 26 L49 17.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+  <path d="${govde}" fill="url(#${gv})" ${edge(kenar, .7, 1.2)}/>
+  <path d="M10.6 57 C19 71 43 77.6 60 71.4 C70 66.6 76 60 77.4 55.4 C66 63 38 69.6 10.6 57Z" fill="${karin}" opacity=".5"/>
+  <path d="${govde}" fill="url(#h3-kenar)"/>
+  <path d="M41 37 Q47.4 52 41 67" stroke="${koyu}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><path d="M42.4 38 Q48.6 52 42.4 66" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".45"/>
+  <path d="M50.6 43 q4.4 4.4 0 8.8 M59.4 41 q4.6 5.4 0 10.8 M55 56 q4.2 4 0 8 M65.6 49 q3.6 4.2 0 8.4" stroke="${koyu}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity=".55"/>
+  ${golge(53, 63.4, 9, 4, .4, 20)}
+  <path d="M45 57.6 C51 53.6 59 55.4 61.4 61.6 C55.4 66 49 64.4 45 57.6Z" fill="url(#${yz})" ${edge(koyu, .65, .9)}/>
+  ${goz(27, 46, 8.6, -.6, .6)}${yanak(29.6, 60, 5, 3)}
+  <path d="M12.6 57 q4.6 3.8 9.4 1" stroke="${kenar}" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+  ${isik(40, 37, 18, 4, .5, -11)}`; }
+
+const NESNE3 = Object.assign({}, H.NESNE3, {
+  sise_m: () => sise3('m'), sise_y: () => sise3('y'), teneke: () => teneke3('k'), teneke_y: () => teneke3('y'),
+  balik_m: () => balik3('m'), balik_t: () => balik3('t'),
+
+  // parmak arası terlik: 3/4 bakış; taban kalın, askılar boru gibi
+  terlik: () => `${yer(55, 94, 28, 4.2)}<g transform="rotate(27 50 52)">
+    <path d="M53 13.5 C69 13.5 75 29 73 47 C71 62 73 75 69 86 C65 97.5 43 97.5 39 86 C35 75 37 62 35 47 C33 29 37 13.5 53 13.5Z" fill="url(#h3-terlikyan)" ${edge('#5e2c04', .7, 1.1)}/>
+    <path d="M49 6.5 C65 6.5 71 22 69 40 C67 55 69 68 65 79 C61 90.5 39 90.5 35 79 C31 68 33 55 31 40 C29 22 33 6.5 49 6.5Z" fill="url(#h3-terlikust)" ${edge('#a8540c', .7, 1)}/>
+    <ellipse cx="50" cy="70" rx="10.5" ry="12.5" fill="#c9690f" opacity=".28"/><path d="M41 76 A10.5 12.5 0 0 0 59.6 74" stroke="#ffd9a8" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="50" cy="20" rx="9.5" ry="7" fill="#c9690f" opacity=".22"/>
+    ${boru('M49.6 27 C42.6 33 36.6 43 34 55', '#a8743a', '#ffe3ad', '#ffffff', 7.6)}${boru('M49.6 27 C56.6 33 62.6 43 65 55', '#a8743a', '#ffe3ad', '#ffffff', 7.6)}
+    ${top(49.6, 26.4, 4.5, 'krempatik', '#8a5a22')}${isik(48.2, 25, 1.8, 1.1, .9)}
+    <path d="M37 16 Q41 10.6 48 9.6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".6"/></g>`,
+
+  // poşet: iki kulplu, yarı saydam plastik; kıvrımlar yumuşak gölge
+  poset: () => { const d = 'M22 91 C17 76 19 59 24 45 C21 30 21 14 29.6 9 C38 5.6 42.6 16 42.6 30 C46.6 35.6 53.4 35.6 57.4 30 C57.4 16 62 5.6 70.4 9 C79 14 79 30 76 45 C81 59 83 76 78 91 C72 94.6 66 92 60 94.6 C54 92 46 95 40 93 C34 95 27 94 22 91Z M29.4 41 C27 29 28 18.6 32 16.6 C36 16.6 37 28 36.6 39 C34 41.4 31.4 42 29.4 41Z M70.6 41 C73 29 72 18.6 68 16.6 C64 16.6 63 28 63.4 39 C66 41.4 68.6 42 70.6 41Z';
+    return `${yer(50, 95, 30, 4.2)}
+    <path fill-rule="evenodd" d="${d}" fill="url(#h3-poset)" ${edge('#4f6687', .9, 1.3)}/>
+    <path d="M64 44 C71 58 76 76 77.6 90.6 C72 94 66 92 60.6 94 C64.6 80 65 60 60 44Z" fill="#a9b9d0" opacity=".6"/>
+    <path d="M24.6 46 C22 60 20.6 76 23 90 C25 91.4 27 92.2 29 92.6 C27 78 28.6 60 31.6 47Z" fill="#dbe4ef" opacity=".7"/>
+    <path d="M42.6 31 C41 45 35.6 57 31.6 70 M57.4 31 C59.6 46 65 56 67.6 71 M50 35 C50.6 49 48 60 50 75 M33 84 q9 -5 17.6 -.6 t17 -.4" stroke="#8497b2" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <path d="M44 32.6 C42.6 45 37.6 56 33.6 68 M51.6 36 C52 49 49.6 60 51.4 73" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".95"/>
+    <path d="M25 22 C25.6 17 27.6 13 30.6 11.6 M75 22 C74.4 17 72.4 13 69.4 11.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    ${isik(36, 58, 7, 16, .7, 10)}` },
+
+  // oyuncak ördek: parlak plastik (ördek yavrusu mat ve tüylüdür); gözü boyalı
+  lastikordek: () => { const govde = 'M20 64 C18 50 31 45 41 50 C49 42 69 42 80 52 L91 43 C93 53 91 62 88 68 C86 80 70 85 54 85 C36 85 22 78 20 64Z';
+    return `<ellipse cx="54" cy="87" rx="40" ry="5" fill="#8fd3f4" opacity=".5"/>
+    <path d="${govde}" fill="url(#h3-oyuncaksari)" ${edge('#a85e00', .75, 1.1)}/>
+    <path d="${govde}" fill="url(#h3-kenar)"/>
+    <path d="M52 60 q14 -9 26 2" stroke="#d98600" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M53.4 62 q13 -8 23.6 1.4" stroke="#fff6b0" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"/>
+    ${isik(46, 56, 13, 4.4, .75, -8)}<ellipse cx="41" cy="54.6" rx="5" ry="1.9" fill="#fff" opacity=".9" transform="rotate(-10 41 54.6)"/>
+    <path d="M21 31 C11.6 28.6 5 31.6 6 36 C7 41 14 42.4 21.6 40Z" fill="url(#h3-kirmizi)" ${edge('#6f0f2a', .7, 1)}/><path d="M7.4 36.6 q7 2 13.6 0" stroke="#8f1736" stroke-width="1.4" fill="none" stroke-linecap="round"/>${isik(12.6, 32.6, 4.4, 1.5, .85, -6)}
+    ${golge(42, 50, 13, 4.6, .4, 8)}
+    <circle cx="36.4" cy="35" r="17.4" fill="url(#h3-oyuncaksari)" ${edge('#a85e00', .75, 1.1)}/><circle cx="36.4" cy="35" r="17.4" fill="url(#h3-kenar)"/>
+    ${isik(30, 25, 8, 4.4, .75, -36)}<ellipse cx="28.6" cy="24" rx="3.6" ry="1.7" fill="#fff" opacity=".95" transform="rotate(-36 28.6 24)"/>
+    <circle cx="32.6" cy="31" r="3.8" fill="#16324a"/><circle cx="31.4" cy="29.6" r="1.3" fill="#fff"/>
+    <path d="M8 86 Q22 80 36 86 T64 86 T92 86" stroke="#6fbfe6" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M10 84.6 Q22 79.6 34 84.4" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".8"/>` },
+
+  // kurbağa: Kuki'nin akrabası; önden oturuş
+  kurbaga: () => { const govde = 'M17 64 C17 49 31 40 50 40 C69 40 83 49 83 64 C83 79 69 89 50 89 C31 89 17 79 17 64Z';
+    return `${yer(50, 93, 34, 4.2)}
+    <path d="M14 86 C9 73 21 65 30 73 L35 87Z M86 86 C91 73 79 65 70 73 L65 87Z" fill="url(#h3-yesilkoyu)" ${edge('#0c4a2c', .65, 1)}/>
+    ${top(32, 38, 13.8, 'yesil', '#0f5a41')}${top(68, 38, 13.8, 'yesil', '#0f5a41')}
+    <path d="${govde}" fill="url(#h3-yesil)" ${edge('#0f5a41', .6, 1.1)}/>
+    <path d="${govde}" fill="url(#h3-kenar)"/>
+    ${golge(32, 49.6, 11, 4, .3)}${golge(68, 49.6, 11, 4, .3)}
+    <ellipse cx="50" cy="72" rx="20" ry="12.6" fill="url(#h3-acikyesil)"/>
+    <path d="M34 86 C34 80 40 78 44 82 L46 88 C42 90 36 90 34 86Z M66 86 C66 80 60 78 56 82 L54 88 C58 90 64 90 66 86Z" fill="url(#h3-yesil)" ${edge('#0f5a41', .65, 1)}/>
+    <path d="M37.6 88.4 v-2.6 M41.4 88.8 v-2.6 M58.6 88.8 v-2.6 M62.4 88.4 v-2.6" stroke="#146b50" stroke-width="1" stroke-linecap="round" opacity=".6"/>
+    <circle cx="32" cy="38.2" r="10" fill="#146b50" opacity=".5"/><circle cx="68" cy="38.2" r="10" fill="#146b50" opacity=".5"/>
+    ${goz(32, 38.4, 8.9, 1.1, .9)}${goz(68, 38.4, 8.9, -1.1, .9)}
+    <path d="M34 60 Q50 72 66 60" stroke="#146b50" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M38 64.6 Q50 73 62 64.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".45"/>
+    <ellipse cx="46.4" cy="54" rx="1.2" ry="1.5" fill="#146b50"/><ellipse cx="53.6" cy="54" rx="1.2" ry="1.5" fill="#146b50"/>
+    ${yanak(24.6, 63.4, 5.6, 3.6)}${yanak(75.4, 63.4, 5.6, 3.6)}
+    ${isik(26, 29, 5.6, 3, .7, -38)}${isik(62, 29, 5.6, 3, .7, -38)}${isik(37, 48.6, 11, 4, .34, -10)}` },
+
+  // kaplumbağa: kubbe kabuk, altıgen pullar
+  kaplumbaga: () => { const kabuk = 'M25 70 C23 42 41 24 59 24 C78 24 96 42 94 70 Q59 79 25 70Z';
+    return `${yer(58, 92.4, 35, 4.4)}
+    <g fill="url(#h3-kaplumten)" ${edge('#2f6e30', .65, 1)}>
+      <path d="M91 67 l9 4 l-9 6Z"/>
+      <path d="M27 68 C25 76 24 84 28 88 C33 92 42 91 44 85 C45 80 45 74 45 68Z"/><path d="M62 68 C62 76 63 84 67 88 C72 92 80 90 81 84 C81 79 80 73 79 68Z"/>
+      <path d="M24 60 C28 67 35 70 41 68 L40 52 C34 52 28 55 24 60Z"/></g>
+    <path d="M33 88.6 v-3 M38 89.6 v-3 M70 88.6 v-3 M75 89.4 v-3" stroke="#2f6e30" stroke-width="1.1" stroke-linecap="round" opacity=".6"/>
+    ${golge(36, 71, 12, 4, .45)}${golge(71, 71.6, 12, 4, .45)}
+    <circle cx="19" cy="52" r="16" fill="url(#h3-kaplumten)" ${edge('#2f6e30', .65, 1.1)}/><circle cx="19" cy="52" r="16" fill="url(#h3-kenar)"/>
+    ${golge(33, 56, 7, 13, .5)}
+    <path d="${kabuk}" fill="url(#h3-kabuk)" ${edge('#0c3d1e', .7, 1.1)}/>
+    <path d="M48 40 L59 33.4 L70 40 V52 L59 58.6 L48 52Z" fill="#6fd07c" opacity=".55"/>
+    <path d="M48 40 L59 33.4 L70 40 V52 L59 58.6 L48 52Z M48 40 L36 44 M70 40 L83 45 M48 52 L36 59 M70 52 L83 60 M59 58.6 V68 M59 33.4 V26" stroke="#124c27" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <path d="M49.2 41 L59 35 L68.8 41 M36.6 45.4 L48 41.6 M59.9 34.6 V27" stroke="#c9f5c4" stroke-width=".9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+    <path d="M25.2 64.6 Q59 73.6 93.8 64.6 L94 70 Q59 79 25 70Z" fill="#d6efa8"/><path d="M25.2 64.6 Q59 73.6 93.8 64.6" stroke="#124c27" stroke-width="1.4" fill="none" opacity=".8"/>
+    <path d="M60 76.4 Q78 75 93.6 69.8 L94 70 Q59 79 25 70 Q42 75.4 60 76.4Z" fill="#7fae5a" opacity=".5"/>
+    <path d="${kabuk}" fill="url(#h3-kenar)"/>
+    ${isik(44, 37, 16, 8, .5, -34)}<ellipse cx="40" cy="35.6" rx="6" ry="2.4" fill="#fff" opacity=".6" transform="rotate(-38 40 35.6)"/>
+    ${goz(14, 49, 6.7, -.5, .5)}<path d="M6.4 59.6 q4.6 3.6 9.6 1" stroke="#1f5a2a" stroke-width="1.9" fill="none" stroke-linecap="round"/>${yanak(22, 60, 4.4, 2.8)}
+    ${isik(12, 41.6, 6, 3.2, .6, -36)}` },
+
+  // yengeç: iki iri kıskaç, sap gözler, altı bacak
+  yengec: () => { const govde = 'M21 66 C21 54 34 46 50 46 C66 46 79 54 79 66 C79 78 66 87 50 87 C34 87 21 78 21 66Z';
+    const bacak = [[27, 71, 14, 74, 9, 83], [29, 78, 18, 84, 15, 92], [35, 83, 29, 90, 28, 94]].map(p => boru(`M${p[0]} ${p[1]} L${p[2]} ${p[3]} L${p[4]} ${p[5]}`, '#8f1736', '#e8443a', '#ffc0b4', 5.6) + boru(`M${100 - p[0]} ${p[1]} L${100 - p[2]} ${p[3]} L${100 - p[4]} ${p[5]}`, '#7a1230', '#cf3a34', '#ff9d8e', 5.6)).join('');
+    return `${yer(50, 93.4, 33, 4.2)}${bacak}
+    ${boru('M27 62 C20 60 19 54 24 49', '#8f1736', '#e8443a', '#ffc0b4', 7.4)}${boru('M73 62 C80 60 81 54 76 49', '#7a1230', '#cf3a34', '#ff9d8e', 7.4)}
+    <path d="M28 52 C14 50 7 36 13 24 C17 33 25 33 27 26 C35 36 35 46 28 52Z" fill="url(#h3-kirmizi)" ${edge('#6f0f2a', .7, 1.1)}/>${isik(17.6, 36, 3.6, 6.4, .6, -14)}
+    <path d="M72 52 C86 50 93 36 87 24 C83 33 75 33 73 26 C65 36 65 46 72 52Z" fill="url(#h3-kirmizi)" ${edge('#6f0f2a', .7, 1.1)}/>${isik(74.6, 38, 3, 5.6, .45, 14)}
+    <path d="M40 48 V37 M60 48 V37" stroke="#8f1736" stroke-width="3" stroke-linecap="round"/><path d="M39.4 47 V38 M59.4 47 V38" stroke="#ff9d8e" stroke-width=".9" stroke-linecap="round" opacity=".8"/>
+    <path d="${govde}" fill="url(#h3-kirmizi)" ${edge('#6f0f2a', .65, 1.1)}/>
+    <path d="${govde}" fill="url(#h3-kenar)"/>
+    <ellipse cx="50" cy="76" rx="15" ry="6.4" fill="#ffb0a2" opacity=".75"/>
+    ${isik(38, 55.6, 13, 5.4, .55, -16)}<ellipse cx="34" cy="54" rx="5" ry="1.9" fill="#fff" opacity=".75" transform="rotate(-22 34 54)"/>
+    ${goz(40, 33, 6.5, .7, .6)}${goz(60, 33, 6.5, -.7, .6)}
+    <path d="M43 65 q7 6 14 0" stroke="#6f0f2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    ${yanak(31, 66.4, 5.2, 3.3)}${yanak(69, 66.4, 5.2, 3.3)}` },
+
+  // nilüfer: çentikli yaprak ve pembe çiçek (yüzü yok)
+  nilufer: () => `<path d="M12 78 Q30 72 48 78 T88 78" stroke="#9fd8f0" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M14 76.6 Q30 71.4 46 76.6" stroke="#fff" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M50 67 L88 57 A40 25 0 1 0 91 71Z" fill="#175f30" opacity=".85"/>
+    <path d="M50 62 L88 52 A40 25 0 1 0 91 66Z" fill="url(#h3-yaprak)" ${edge('#0f4a26', .7, 1.1)}/>
+    <path d="M50 62 L18 52 M50 62 L24 78 M50 62 L56 86 M50 62 L80 80 M50 62 L32 42" stroke="#1d6f38" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+    <path d="M49 61 L19 51.2 M49.4 61 L31.4 41.6" stroke="#c4f3c0" stroke-width=".8" stroke-linecap="round" opacity=".7"/>
+    <path d="M50 62 L88 52 A40 25 0 1 0 91 66Z" fill="url(#h3-kenar)"/>
+    ${isik(32, 49, 15, 5, .45, -14)}
+    ${golge(48, 49, 15, 5, .5)}
+    <g transform="translate(46 44)">${[-64, -32, 0, 32, 64].map(a => `<path d="M0 0 C-7.4 -6 -7.4 -21 0 -28 C7.4 -21 7.4 -6 0 0Z" fill="url(#h3-petal)" ${edge('#a8336f', .6, .9)} transform="rotate(${a})"/>`).join('')}
+    ${[-46, -15, 15, 46].map(a => `<path d="M0 0 C-5.4 -5 -5.4 -15.6 0 -21 C5.4 -15.6 5.4 -5 0 0Z" fill="url(#h3-petal2)" ${edge('#c2548c', .55, .8)} transform="rotate(${a})"/>`).join('')}
+    ${top(0, 0, 5.3, 'sari', '#a86a00')}<ellipse cx="-1.5" cy="-1.7" rx="1.8" ry="1.1" fill="#fff" opacity=".85"/></g>`,
+});
+
+// ---------------------------------------------------------------- teknedeki Arf (0..124 × 0..136)
+function arfGovde3(isaret, ifade, salla) { const renk = isaret === '✗' ? '#ff8a7f' : isaret === '✓' ? '#7ee2a4' : '#ffd84d';
+  return `<path d="M2 112 Q50 132 98 112 L90 127 Q50 139 10 127Z" fill="url(#h3-ahsap)" ${edge('#5a3414', .75, 1.1)}/>
+  <path d="M6 115.6 Q50 134 94 115.6" stroke="#f0be8c" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/><path d="M12 124 Q50 137 88 124" stroke="#6e4420" stroke-width="1" fill="none" opacity=".5"/>
+  <!-- sol kol -->
+  <path d="M28 84 L12 98" stroke="#4f3fb0" stroke-width="9.4" stroke-linecap="round"/><path d="M28 84 L12 98" stroke="#a596ea" stroke-width="6.6" stroke-linecap="round"/><path d="M26.6 82.4 L12 95.4" stroke="#e6defe" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  ${top(11, 99, 5.6, 'ak', '#5d7393')}
+  <!-- ağ ve sağ kol -->
+  <g class="zag${salla ? ' salla' : ''}"><path d="M94 72 L106 34" stroke="#5a3414" stroke-width="4.6" stroke-linecap="round"/><path d="M94 72 L106 34" stroke="#c98a52" stroke-width="2.6" stroke-linecap="round"/><path d="M93.4 70 L105 33" stroke="#f0be8c" stroke-width=".8" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="110" cy="24" rx="13" ry="10" fill="rgba(255,255,255,.5)" stroke="#5a3414" stroke-width="2.2"/><path d="M101 20 L119 28 M101 28 L119 20 M110 14 V34" stroke="#5a3414" stroke-width="1" opacity=".5"/><path d="M99.6 19 A13 10 0 0 1 110 14.4" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".9"/>
+  <path d="M72 84 L94 72" stroke="#4f3fb0" stroke-width="9.4" stroke-linecap="round"/><path d="M72 84 L94 72" stroke="#a596ea" stroke-width="6.6" stroke-linecap="round"/><path d="M72 82 L92.6 70.6" stroke="#e6defe" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  ${top(95, 71, 5.6, 'ak', '#5d7393')}</g>
+  <!-- gövde -->
+  <rect x="25" y="63" width="50" height="52" rx="17" fill="url(#h3-mor)" ${edge('#40319a', .6, 1)}/>
+  <path d="M73 84 V98 C73 107.4 67.4 113 58 113 H42" fill="none" stroke="url(#h3-kenarcizgi)" stroke-width="2" stroke-linecap="round"/>
+  ${golge(50, 66, 20, 5, .6)}
+  ${isik(36, 72, 9, 5, .5, -24)}
+  <rect x="32.6" y="71.6" width="34.8" height="28.8" rx="10.4" fill="url(#h3-camkenar)"/>
+  <rect x="34.2" y="73.2" width="31.6" height="25.6" rx="8.8" fill="url(#h3-cam)"/>
+  <rect x="34.2" y="73.2" width="31.6" height="11" rx="8.8" fill="url(#h3-ustgolge)" opacity=".8"/>
+  <text x="50" y="92.5" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-weight="800" font-size="19" fill="${renk}" opacity=".3" stroke="${renk}" stroke-width="3">${isaret || '…'}</text>
+  <text x="50" y="92.5" text-anchor="middle" font-family="'Baloo 2','Trebuchet MS',sans-serif" font-weight="800" font-size="19" fill="${renk}">${isaret || '…'}</text>
+  <svg x="16" y="-1" width="68" height="68" viewBox="0 0 100 100" overflow="visible">${H.arf3(ifade)}</svg>`; }
+
+// ---------------------------------------------------------------- "Gerçek mi, Üretim mi?": makinenin hataları
+// Her biri canlının 100×100 çiziminin üstüne gelir (yerleri 89b-sahte.js'teki halkalarla aynıdır).
+const HATA3 = {
+  '3goz': () => `${top(50, 27, 13.2, 'yesil', '#0f5a41')}<circle cx="50" cy="27.2" r="9.6" fill="#146b50" opacity=".5"/>${goz(50, 27.4, 8.5, 0, .9)}${isik(44.6, 18.6, 5, 2.7, .7, -38)}`,
+  'bacak': () => boru('M38 70 v15 h-7', '#0b1c2d', '#1c3a57', '#86abd3', 4.2) + boru('M56 71 v14 h7', '#0b1c2d', '#1c3a57', '#86abd3', 4.2),
+  '3bacak': () => `<path d="M33 84 v3 l-7 5 h15 l-3 -5 v-3Z" fill="url(#h3-turuncu)" ${edge('#8a420a', .6, .9)}/>`,
+  'teker': () => [34, 70].map(x => `${top(x, 80, 10, 'komur', '#000')}<circle cx="${x}" cy="80" r="3.6" fill="url(#h3-metalust)" stroke="#5a6675" stroke-width=".7"/>${isik(x - 3.4, 75.4, 3.4, 2, .5, -30)}`).join(''),
+  'kanat': () => `<g fill="url(#h3-ak)" ${edge('#6f84a2', .75, 1.1)}><path d="M50 34 C38 10 18 12 21 30 C23 41 40 41 50 36Z"/><path d="M64 34 C76 10 96 12 93 30 C91 41 74 41 64 36Z"/></g><path d="M27 27 q9 6 19 7 M31 21 q7 7 15 11 M87 27 q-9 6 -19 7 M83 21 q-7 7 -15 11" stroke="#b4c1da" stroke-width="1" fill="none" stroke-linecap="round"/>`,
+  'y3goz': () => `<path d="M50 47 V36" stroke="#8f1736" stroke-width="3" stroke-linecap="round"/><path d="M49.4 46 V37" stroke="#ff9d8e" stroke-width=".9" stroke-linecap="round" opacity=".8"/>${goz(50, 31, 6.2, 0, .6)}`,
+  'ngoz': () => `${goz(58, 66, 6, .6, .5)}${goz(74, 66, 6, -.6, .5)}<path d="M60 76 q6 5 12 0" stroke="#0f4a26" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  'kulak': () => `<g fill="url(#h3-yesil)" ${edge('#0f5a41', .6, 1)}><ellipse cx="28" cy="14" rx="6" ry="12.5" transform="rotate(-14 28 14)"/><ellipse cx="72" cy="14" rx="6" ry="12.5" transform="rotate(14 72 14)"/></g><ellipse cx="28" cy="14" rx="2.6" ry="7.5" fill="url(#h3-kulakic)" transform="rotate(-14 28 14)"/><ellipse cx="72" cy="14" rx="2.6" ry="7.5" fill="url(#h3-kulakic)" transform="rotate(14 72 14)"/>`,
+  'gaga2': () => `<path d="M23 25 L6 31 L17 37Z" fill="url(#h3-turuncu)" ${edge('#8a420a', .6, .9)}/>${isik(13.6, 29.4, 4, 1.4, .7, -14)}`,
+  'kiskac3': () => `<g transform="translate(25 57) rotate(-62) scale(.72) translate(-29 -48)"><path d="M29 48 C16 46 9 33 15 22 C19 31 27 31 29 24 C36 34 35 43 29 48Z" fill="url(#h3-kirmizi)" ${edge('#6f0f2a', .7, 1.4)}/></g>`,
+};
+// uğur böceği (120×100 sahnede, üstten): sol ve sağ bacak sayısı ile anten sayısı hatayı taşır
+function ugur3(sol, sag, anten) {
+  const bacak = (n, yon) => Array.from({ length: n }, (_, i) => { const y = 42 + (i + .5) * (40 / n); return boru(`M${60 + yon * 21} ${f1(y)} l${yon * 15} ${f1(-5 + i * 3.4)} l${yon * 6} 6`, '#0b1c2d', '#1c3a57', '#86abd3', 3.4) }).join('');
+  const ant = (anten === 3 ? [-9, 0, 9] : [-8, 8]).map(dx => `<path d="M${f1(60 + dx * .5)} 24 q${f1(dx * .6)} -9 ${f1(dx * 1.4)} -13" fill="none" stroke="#0b1c2d" stroke-width="2.4" stroke-linecap="round"/>${top(f1(60 + dx * 1.9), 10, 2.8, 'lacivert', '#000')}`).join('');
+  const benek = [[-12, 50, 5], [12, 50, 5], [-14, 68, 5.5], [14, 68, 5.5], [-8, 82, 3.6], [8, 82, 3.6]].map(b => `<ellipse cx="${60 + b[0]}" cy="${b[1]}" rx="${f1(b[2] * (Math.abs(b[0]) > 13 ? .8 : .92))}" ry="${b[2]}" fill="url(#h3-benek)"/>`).join('');
+  return `${yer(60, 94.4, 29, 4.2)}${bacak(sol, -1)}${bacak(sag, 1)}${ant}
+  ${top(60, 31, 12.2, 'lacivert', '#000')}
+  <ellipse cx="60" cy="62" rx="26" ry="28" fill="url(#h3-kirmizi)" ${edge('#6f0f2a', .65, 1.1)}/>
+  <path d="M60 35 V90" stroke="#16324a" stroke-width="2" opacity=".85"/>${benek}
+  <ellipse cx="60" cy="62" rx="26" ry="28" fill="url(#h3-kenar)"/>
+  ${isik(50, 47, 12, 7.4, .5, -30)}<ellipse cx="47" cy="45" rx="4.4" ry="2" fill="#fff" opacity=".8" transform="rotate(-34 47 45)"/>
+  ${top(55, 28, 2.9, 'ak', '#5d7393')}${top(65, 28, 2.9, 'ak', '#5d7393')}<circle cx="55.4" cy="28.3" r="1.3" fill="#0a121c"/><circle cx="64.6" cy="28.3" r="1.3" fill="#0a121c"/>`;
+}
+return Object.assign({}, H, { DEFS, RENK3, NESNE3, sise3, teneke3, balik3, arfGovde3, boru, HATA3, ugur3 });
+})(B2);
+// tanım bloğunu sayfaya bir kez koy (display:none olmamalı: bazı tarayıcılarda gizli SVG'deki geçişler çalışmaz)
+B3.tanimla=function(doc){ doc=doc||(typeof document!=="undefined"?document:null); if(!doc||!doc.body||doc.getElementById("h3defs")) return;
+  doc.body.insertAdjacentHTML("afterbegin",'<svg id="h3defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">'+B3.DEFS+'</svg>') };
+// başka bir belgeye taşınacak çizim: tanımlarıyla birlikte tek başına SVG
+B3.tek=function(ic,vb){ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(vb||"0 0 100 100")+'">'+B3.DEFS+ic+'</svg>' };
+return B3;
+})();
+if(typeof module!=="undefined") module.exports=H3;
+// ==HACİM SONU==
+H3.tanimla();
 const tileShadow=`<ellipse cx="50" cy="90" rx="36" ry="5" fill="${INK}" opacity=".14"/>`; // zemin gölgesi
 const winArt=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#bfe6f7" stroke="${INK}" stroke-width="2.2"/><path d="M${x+w/2} ${y} V${y+h} M${x} ${y+h/2} H${x+w}" stroke="${INK}" stroke-width="1.6"/>`;
 const doorArt=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" fill="${c||"#b5743c"}" stroke="${INK}" stroke-width="2.2"/><rect x="${x}" y="${y+h/2}" width="${w}" height="${h/2}" fill="${c||"#b5743c"}" stroke="${INK}" stroke-width="2.2"/><circle cx="${x+w-4}" cy="${y+h*.62}" r="1.6" fill="${INK}"/>`;
@@ -1524,21 +2192,7 @@ const ROBOT=`<g class="robot" transform="translate(-6 0) scale(.8)">
   <g class="bl bl-R"><path d="M30 8 Q40 15 43 23" stroke="#d6409f" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="44" cy="25" r="6.5" fill="#d6409f" stroke="#fff" stroke-width="2.5"/></g>
 </g>`;
 // tanıtım hali (önden); eller burada renksiz, çünkü önden bakınca sağ-sol ters görünür
-const MASCOT_FRONT=`<ellipse cx="100" cy="188" rx="58" ry="8" fill="#16324a" opacity=".12"/>
-  <path d="M80 50 Q66 22 52 18" stroke="#16324a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="50" cy="17" r="10" fill="#f06aa6" stroke="#16324a" stroke-width="3.5"/>
-  <path d="M120 50 Q134 22 148 18" stroke="#16324a" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="150" cy="17" r="10" fill="#2f7fd8" stroke="#16324a" stroke-width="3.5"/>
-  <ellipse cx="76" cy="182" rx="16" ry="9" fill="#16324a"/><ellipse cx="124" cy="182" rx="16" ry="9" fill="#16324a"/>
-  <circle cx="100" cy="114" r="70" fill="#e8443a" stroke="#16324a" stroke-width="4"/>
-  <path d="M34 130 C50 178 150 178 166 130 C150 168 50 168 34 130Z" fill="#b8302a" opacity=".55"/>
-  <path d="M44 84 Q100 34 156 84 Q100 66 44 84Z" fill="#16324a"/>
-  <circle cx="52" cy="122" r="11" fill="#16324a"/><circle cx="148" cy="122" r="11" fill="#16324a"/><circle cx="68" cy="160" r="9" fill="#16324a"/><circle cx="132" cy="160" r="9" fill="#16324a"/>
-  <ellipse cx="100" cy="122" rx="42" ry="38" fill="#fff6ee"/>
-  <circle cx="83" cy="114" r="14" fill="#fff" stroke="#16324a" stroke-width="3"/><circle cx="85" cy="116" r="8.5" fill="#1b2a3a"/><circle cx="88" cy="111" r="3.4" fill="#fff"/><circle cx="82" cy="119" r="1.6" fill="#fff" opacity=".9"/>
-  <circle cx="117" cy="114" r="14" fill="#fff" stroke="#16324a" stroke-width="3"/><circle cx="119" cy="116" r="8.5" fill="#1b2a3a"/><circle cx="122" cy="111" r="3.4" fill="#fff"/><circle cx="116" cy="119" r="1.6" fill="#fff" opacity=".9"/>
-  <ellipse cx="70" cy="134" rx="8" ry="5" fill="#f49ac1" opacity=".8"/><ellipse cx="130" cy="134" rx="8" ry="5" fill="#f49ac1" opacity=".8"/>
-  <path d="M88 138 Q100 150 112 138" stroke="#16324a" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <circle cx="30" cy="140" r="13" fill="#fff" stroke="#16324a" stroke-width="3.5"/><circle cx="170" cy="140" r="13" fill="#fff" stroke="#16324a" stroke-width="3.5"/>
-  <path d="M60 72 Q72 58 86 56" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>`;
+const MASCOT_FRONT=H3.bidik3();   // önden, hacimli (hacim.js)
 const CAR=ROBOT, MASCOT=ROBOT;
 function starSVG(on){return `<svg viewBox="0 0 24 24" class="${on?"on":""}"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z" fill="${on?"var(--rail)":"#e3e9f0"}" stroke="${on?"var(--rail-edge)":"#c9d3de"}" stroke-width="1.5" stroke-linejoin="round"/></svg>`}
 function starsTxt(s){return "★".repeat(s)+"☆".repeat(3-s)}
@@ -3964,84 +4618,8 @@ function eyeQ(x,y,r,opt){ opt=opt||{}; r=r||7; const lash=opt.lash?`<path d="M${
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="1.8"/><circle cx="${x+r*.1}" cy="${y+r*.14}" r="${r*.62}" fill="#1b2a3a"/><circle cx="${x+r*.34}" cy="${y-r*.3}" r="${r*.26}" fill="#fff"/><circle cx="${x-r*.18}" cy="${y+r*.3}" r="${r*.12}" fill="#fff" opacity=".9"/>${lash}` }
 const blushQ=(x,y,rx)=>`<ellipse cx="${x}" cy="${y}" rx="${rx||6}" ry="${(rx||6)*.6}" fill="#f49ac1" opacity=".7"/>`;
 const smileQ=(x,y,w,c)=>`<path d="M${x-w/2} ${y} q${w/2} ${w*.55} ${w} 0" stroke="${c||INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
-const ANIMALS={
-  kirpi:`<g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round">
-    <path d="M12 72 L8 58 L16 54 L10 42 L20 40 L18 28 L28 30 L30 18 L38 24 L42 12 L48 20 L54 10 L58 20 L66 12 L68 24 L76 18 L78 30 L86 28 L84 40 L92 42 L86 54 L92 60 L88 72 Z" fill="#8a5a2b"/>
-    <ellipse cx="50" cy="62" rx="31" ry="27" fill="#f6dcbd"/></g>
-    <path d="M24 44 l6 -8 M40 30 l4 -8 M60 30 l-4 -8 M76 44 l-6 -8" stroke="#6b4226" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-    <path d="M22 70 C30 86 70 86 78 70 C72 84 28 84 22 70Z" fill="#e8c39a" opacity=".8"/>
-    <circle cx="19" cy="60" r="6" fill="#f6dcbd" stroke="${INK}" stroke-width="2.4"/><circle cx="81" cy="60" r="6" fill="#f6dcbd" stroke="${INK}" stroke-width="2.4"/>
-    ${eyeQ(39,58,7)}${eyeQ(61,58,7)}
-    <ellipse cx="50" cy="71" rx="5.5" ry="4.5" fill="#3b2418"/><circle cx="48.5" cy="69.5" r="1.4" fill="#fff" opacity=".8"/>
-    ${smileQ(50,78,12)}${blushQ(30,70,6.5)}${blushQ(70,70,6.5)}`,
-  kurbaga:`<g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round">
-    <ellipse cx="50" cy="62" rx="38" ry="29" fill="#5cbf5a"/>
-    <circle cx="30" cy="33" r="15" fill="#5cbf5a"/><circle cx="70" cy="33" r="15" fill="#5cbf5a"/></g>
-    <path d="M14 66 C20 86 80 86 86 66 C78 82 22 82 14 66Z" fill="#3f9a45" opacity=".55"/>
-    <ellipse cx="50" cy="73" rx="25" ry="13" fill="#b9ecaa"/>
-    ${eyeQ(30,33,10)}${eyeQ(70,33,10)}
-    <path d="M26 58 Q50 80 74 58" stroke="${INK}" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-    <path d="M42 66 Q50 74 58 66 Q50 71 42 66Z" fill="#e8708f"/>
-    <circle cx="44" cy="49" r="1.8" fill="${INK}"/><circle cx="56" cy="49" r="1.8" fill="${INK}"/>
-    ${blushQ(22,60,6)}${blushQ(78,60,6)}`,
-  ari:`<defs><clipPath id="bidikBeeClip"><circle cx="50" cy="58" r="33"/></clipPath></defs>
-    <g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round">
-    <ellipse cx="27" cy="34" rx="17" ry="11" fill="#dff4ff" transform="rotate(-28 27 34)"/><ellipse cx="73" cy="34" rx="17" ry="11" fill="#dff4ff" transform="rotate(28 73 34)"/>
-    <path d="M40 24 Q34 10 26 8 M60 24 Q66 10 74 8" fill="none" stroke-linecap="round"/>
-    <circle cx="26" cy="8" r="4" fill="${INK}"/><circle cx="74" cy="8" r="4" fill="${INK}"/>
-    <circle cx="50" cy="58" r="33" fill="#ffc93c"/></g>
-    <g clip-path="url(#bidikBeeClip)"><path d="M10 58 Q50 66 90 58 L90 47 Q50 55 10 47Z M10 78 Q50 90 90 78 L90 68 Q50 80 10 68Z" fill="#2b2f3a"/><path d="M14 72 C30 94 70 94 86 72 C70 90 30 90 14 72Z" fill="#000" opacity=".12"/></g>
-    <circle cx="50" cy="58" r="33" fill="none" stroke="${INK}" stroke-width="2.4"/>
-    ${eyeQ(40,52,7,{lash:true})}${eyeQ(60,52,7,{lash:true})}
-    ${smileQ(50,66,12)}${blushQ(29,62,6)}${blushQ(71,62,6)}`,
-  sincap:`<g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round">
-    <path d="M66 90 C96 86 102 44 84 26 C70 14 56 24 62 38 C74 50 80 66 66 80Z" fill="#c26a2c"/>
-    <path d="M26 30 L21 8 L37 22Z M62 30 L67 8 L51 22Z" fill="#c26a2c"/>
-    <ellipse cx="44" cy="52" rx="27" ry="28" fill="#d9813f"/></g>
-    <path d="M74 84 C90 76 92 50 82 38" stroke="#efa868" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M27 26 L25 15 L32 22Z M61 26 L63 15 L56 22Z" fill="#f2b5a0"/>
-    <path d="M19 60 C26 80 62 80 69 60 C62 76 26 76 19 60Z" fill="#b8622a" opacity=".45"/>
-    <ellipse cx="44" cy="65" rx="15" ry="12" fill="#fbe3cb"/>
-    <ellipse cx="44" cy="59" rx="4.8" ry="3.8" fill="#3b2418"/><circle cx="42.5" cy="58" r="1.3" fill="#fff" opacity=".8"/>
-    ${eyeQ(33,46,6.5)}${eyeQ(55,46,6.5)}${smileQ(44,69,9,"#3b2418")}${blushQ(26,58,5.5)}${blushQ(62,58,5.5)}
-    <g transform="translate(42 86)"><ellipse rx="9" ry="10" fill="#b5743c" stroke="${INK}" stroke-width="2.2"/><path d="M-10 -4 Q0 -15 10 -4Z" fill="#7a4a20" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></g>
-    <circle cx="30" cy="86" r="6" fill="#d9813f" stroke="${INK}" stroke-width="2.2"/><circle cx="56" cy="86" r="6" fill="#d9813f" stroke="${INK}" stroke-width="2.2"/>`,
-  karga:`<g stroke="${INK}" stroke-width="2.6" stroke-linejoin="round">
-    <path d="M50 12 C26 12 16 36 18 60 C20 82 34 94 50 94 C66 94 80 82 82 60 C84 36 74 12 50 12Z" fill="#3f4858"/>
-    <path d="M38 16 Q42 2 50 10 Q56 0 62 14" fill="#3f4858"/></g>
-    <ellipse cx="50" cy="70" rx="20" ry="16" fill="#66718a"/>
-    <path d="M22 70 C30 90 70 90 78 70 C70 86 30 86 22 70Z" fill="#000" opacity=".18"/>
-    ${eyeQ(38,44,8)}${eyeQ(62,44,8)}
-    <path d="M41 56 L59 56 L50 73Z" fill="#f2b33d" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 60 L56 60" stroke="#c98a1a" stroke-width="1.6"/>
-    ${blushQ(27,58,6)}${blushQ(73,58,6)}
-    <path d="M20 73 C34 84 66 84 80 73 L80 81 C66 94 34 94 20 81Z" fill="#22a165" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
-    <path d="M72 80 L88 86 L78 95Z" fill="#22a165" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`,
-  atesbocegi:`<circle cx="50" cy="82" r="17" fill="#fff38a" opacity=".5"/>
-    <g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round">
-    <ellipse cx="25" cy="48" rx="14" ry="21" fill="#e6f4ff" transform="rotate(-22 25 48)"/><ellipse cx="75" cy="48" rx="14" ry="21" fill="#e6f4ff" transform="rotate(22 75 48)"/>
-    <path d="M42 20 Q36 6 30 6 M58 20 Q64 6 70 6" fill="none" stroke-linecap="round"/>
-    <ellipse cx="50" cy="58" rx="21" ry="25" fill="#4a5d9c"/>
-    <circle cx="50" cy="82" r="11" fill="#ffe14d"/>
-    <circle cx="50" cy="36" r="18" fill="#2b3a6e"/></g>
-    <circle cx="30" cy="6" r="3.8" fill="#ffe14d" stroke="${INK}" stroke-width="1.8"/><circle cx="70" cy="6" r="3.8" fill="#ffe14d" stroke="${INK}" stroke-width="1.8"/>
-    <path d="M44 77 q6 8 12 0" stroke="#fff7b0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>
-    ${eyeQ(43,35,6)}${eyeQ(57,35,6)}${blushQ(37,44,4.5)}${blushQ(63,44,4.5)}
-    <path d="M45 45 q5 4 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
-  tavsan:`<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round">
-    <ellipse cx="36" cy="22" rx="9.5" ry="22" fill="#f6f8fb"/><ellipse cx="64" cy="22" rx="9.5" ry="22" fill="#f6f8fb"/></g>
-    <ellipse cx="36" cy="24" rx="4.5" ry="15" fill="#f8b4d0"/><ellipse cx="64" cy="24" rx="4.5" ry="15" fill="#f8b4d0"/>
-    <g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round">
-    <path d="M13 46 C20 33 80 33 87 46 C80 51 20 51 13 46Z" fill="#f2cf6b"/><rect x="33" y="33" width="34" height="12" rx="5" fill="#f2cf6b"/></g>
-    <path d="M34 43 H66" stroke="#e8443a" stroke-width="3.2"/>
-    <g transform="translate(62 40)"><circle r="5" fill="#fff" stroke="${INK}" stroke-width="1.6"/><circle r="2" fill="#ffc93c"/></g>
-    <ellipse cx="50" cy="67" rx="29" ry="26" fill="#f6f8fb" stroke="${INK}" stroke-width="2.6"/>
-    <path d="M23 74 C30 90 70 90 77 74 C70 86 30 86 23 74Z" fill="#dfe6ee" opacity=".9"/>
-    ${eyeQ(39,62,7)}${eyeQ(61,62,7)}
-    <path d="M46 72 L54 72 L50 77Z" fill="#f49ac1" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M50 77 V81 M43 83 q7 5 14 0" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-    <path d="M26 72 l-10 -2 M26 76 l-10 2 M74 72 l10 -2 M74 76 l10 2" stroke="#b8c2cc" stroke-width="1.8" stroke-linecap="round"/>
-    ${blushQ(31,74,6)}${blushQ(69,74,6)}`
-};
+// Dostların portreleri hacimli çizim dilindedir (hacim.js). Biçimleri, renkleri ve oranları eskisiyle aynıdır.
+const ANIMALS={kirpi:H3.kiko3(),kurbaga:H3.kuki3(),ari:H3.bal3(),sincap:H3.findik3(),karga:H3.kara3(),atesbocegi:H3.isil3(),tavsan:H3.pitir3()};
 
 function animalSVG(no,extra){ const w=WORLD[no]; return `<svg viewBox="0 0 100 100" ${extra||""} aria-hidden="true">${ANIMALS[w.anim]}</svg>` }
 
@@ -4246,6 +4824,7 @@ function openFinal(){
 // ---- bölge sahnesi (bölge sayfası başlığı): sorunlu ya da iyileşmiş hali ----
 function sceneSVG(no,ok){
   const w=WORLD[no], b=w.bolge||no, [x,y]=PLACE[b];
+  if(b===2&&typeof AT!=="undefined"&&AT.goletDurak) return AT.goletDurak(ok);   // Gölet: derinlikli sahne (85-yz.js, GS)
   return `<svg viewBox="0 0 640 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk${no}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${w.sky[0]}"/><stop offset="1" stop-color="${w.sky[1]}"/></linearGradient></defs>
     <rect width="640" height="170" fill="url(#sk${no})"/><path d="M0 120 C160 104 320 112 480 118 C560 121 600 116 640 114 V170 H0Z" fill="#a5db86"/>
     <g transform="translate(${-x*1.1+190} ${-y*1.1+96}) scale(1.1)">${regionArt(b,ok)}</g>
@@ -5135,16 +5714,11 @@ const cap=s=>s.charAt(0).toLocaleUpperCase("tr")+s.slice(1);
 const bekle=ms=>new Promise(r=>setTimeout(r,AT.hizli?Math.min(ms,3):ms*(typeof levelObj==="function"&&levelObj().voice?1.3:1)));
 
 // ---- Robot Arf (anlatıcı) ----
-ANIMALS.robot=`<path d="M50 21 V9" stroke="${K}" stroke-width="3.2" stroke-linecap="round"/><circle cx="50" cy="8" r="5.5" fill="#ffc93c" stroke="${K}" stroke-width="2.4"/>
-    <g stroke="${K}" stroke-width="2.6" stroke-linejoin="round">
-    <rect x="7" y="45" width="11" height="22" rx="4.5" fill="#8a5cd6"/><rect x="82" y="45" width="11" height="22" rx="4.5" fill="#8a5cd6"/>
-    <rect x="15" y="20" width="70" height="68" rx="19" fill="#eef2f8"/>
-    <rect x="23" y="30" width="54" height="35" rx="15" fill="#2b3550"/></g>
-    <path d="M24 78 C34 88 66 88 76 78 C68 84 32 84 24 78Z" fill="#c9d3de" opacity=".8"/>
-    ${eyeQ(38,47,8.5)}${eyeQ(62,47,8.5)}
-    <path d="M41 74 q9 7 18 0" stroke="${K}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    ${blushQ(27,74,5)}${blushQ(73,74,5)}
-    <circle cx="23" cy="26" r="2" fill="#9fb4c9"/><circle cx="77" cy="26" r="2" fill="#9fb4c9"/>`;
+// Görünüm (Taslak C, 9 Aralık 2026; hacimli çizim 10 Aralık 2026): mor, köşeleri yuvarlak baş; koyu cam ekranda sarı,
+// parlayan gözler; disk kulaklar; sarı balonlu anten. Yüz ekranda ışık olarak çizilir; çizim hacim.js'tedir.
+// arfBas(ifade): merak (varsayılan), dusun, emin, emindegil, yanildi, sevindi. o.balonsuz: antenin balonu çizilmez.
+const arfBas=(ifade,o)=>H3.arf3(ifade,o);
+ANIMALS.robot=arfBas("merak");
 WORLD[9]={kita:"Yapay Zekâ",yer:"Arf'a öğret",ska:"Yapay zekâ okuryazarlığı",friend:"Robot Arf",acc:"Robot Arf'ı",anim:"robot",land:"#cdbff6",shade:"#6d4bc4",sky:["#f3eeff","#ded3fb"],
   sorun:"Ben Arf. Öğrenmeye bayılırım ama kendi kendime öğrenemem: bana örnek göstermen, soru öğretmen, ödül vermen gerek. Öğretmenim olur musun?",
   sir:"Yapay zekâ: Bazı makineler örneklere bakarak, deneyerek öğrenir. Ne kadar çok ve çeşitli örnek görürlerse o kadar doğru karar verirler; yanlış örnek görürlerse yanlış öğrenirler. Son kararı her zaman insan verir.",
@@ -5219,7 +5793,6 @@ if($("tabYzArt")) $("tabYzArt").innerHTML=ANIMALS.robot;
 
 // ---- Arf'ın parçaları: bir oyunun bütün bölümleri bitince Arf'a o oyunun parçası takılır ----
 // Parçalar robotun 100×100 çizim düzleminde çizilir; tam Arf'ın görünümü -14 -8 128 120 kutusudur (tekerlek, defter, büyüteç taşar).
-const BALON=`<circle cx="50" cy="8" r="5.5" fill="#ffc93c" stroke="${K}" stroke-width="2.4"/>`;
 const PARCA=[
   {id:"ciz",ad:"Göz",oyun:"Çiz, Arf Tanısın",fiil:"görmeyi",vb:"44 29 36 36",
    art:`<circle cx="62" cy="47" r="13.5" fill="rgba(191,230,247,.28)" stroke="#ffc93c" stroke-width="3.6"/><circle cx="62" cy="47" r="15.6" fill="none" stroke="${K}" stroke-width="1.6"/><path d="M55 41.5 q4 -3.5 9 -2.6" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M77.5 43 L83 45" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`},
@@ -5230,8 +5803,8 @@ const PARCA=[
    ikonEk:`<path d="M50 22 V12" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`},
   {id:"dene",ad:"Tekerlekler",oyun:"Deneyerek Öğren",fiil:"deneyerek bulmayı",vb:"16 80 68 30",alt:true,
    art:`<rect x="22" y="86" width="56" height="7" rx="3.5" fill="#9fb4c9" stroke="${K}" stroke-width="2.2"/>${[30,70].map(x=>`<circle cx="${x}" cy="98" r="9.5" fill="#3f4a57" stroke="${K}" stroke-width="2.6"/><circle cx="${x}" cy="98" r="3.6" fill="#c9d3de" stroke="${K}" stroke-width="1.4"/>`).join("")}`},
-  {id:"uret",ad:"Ses kutusu",oyun:"Arf Üretiyor",fiil:"üretmeyi",vb:"79 40 32 32",
-   art:`<rect x="82" y="45" width="11" height="22" rx="4.5" fill="#8a5cd6" stroke="${K}" stroke-width="2.2"/><circle cx="87.5" cy="51" r="2.2" fill="${K}"/><circle cx="87.5" cy="56.5" r="2.2" fill="${K}"/><circle cx="87.5" cy="62" r="2.2" fill="${K}"/><path d="M97 50 q5 6 0 12 M102 45 q9 11 0 22" stroke="#6d4bc4" stroke-width="2.8" fill="none" stroke-linecap="round"/>`},
+  {id:"uret",ad:"Ses kutusu",oyun:"Arf Üretiyor",fiil:"üretmeyi",vb:"76 38 36 32",
+   art:`<circle cx="88" cy="53" r="10.5" fill="#8a5cd6" stroke="${K}" stroke-width="2.4"/><circle cx="88" cy="53" r="6.2" fill="#2b2f4a" stroke="${K}" stroke-width="1.6"/><circle cx="85.6" cy="50.8" r="1.3" fill="#c9bff7"/><circle cx="90.4" cy="50.8" r="1.3" fill="#c9bff7"/><circle cx="85.6" cy="55.4" r="1.3" fill="#c9bff7"/><circle cx="90.4" cy="55.4" r="1.3" fill="#c9bff7"/><path d="M101 47 q5 6 0 12 M106 42 q9 11 0 22" stroke="#6d4bc4" stroke-width="2.8" fill="none" stroke-linecap="round"/>`},
   {id:"sahte",ad:"Büyüteç",oyun:"Gerçek mi, Üretim mi?",fiil:"kuşkulanmayı",vb:"78 70 34 38",
    art:`<path d="M99 92 L108 104" stroke="#b97a44" stroke-width="5.5" stroke-linecap="round"/><circle cx="92" cy="84" r="10.5" fill="rgba(255,255,255,.6)" stroke="${K}" stroke-width="3"/><path d="M86 80 q3 -4 8 -3" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>`},
   {id:"yzkural",ad:"Kod çipi",oyun:"Kural mı, Örnek mi?",fiil:"kuralla programlamayı",vb:"38 14 24 18",
@@ -5241,7 +5814,7 @@ PARCA.forEach(p=>{ p.ikon=(p.ikonEk||"")+p.art });
 function oyunBitti(id,d){ const m=ACT[id]; if(!m) return false; const o=((d||P()).act||{})[id]||{}; for(let n=1;n<=m.N;n++) if(!o[n]) return false; return true }
 const oyunSay=(id,d)=>{ const m=ACT[id]; if(!m) return [0,0]; const o=((d||P()).act||{})[id]||{}; let c=0; for(let n=1;n<=m.N;n++) if(o[n]) c++; return [c,m.N] };
 function parcalar(d){ d=d||P(); return new Set(PARCA.filter(p=>oyunBitti(p.id,d)).map(p=>p.id)) }
-function arfTam(s){ s=s||new Set(); let govde=ANIMALS.robot; if(s.has("agac")) govde=govde.replace(BALON,"");
+function arfTam(s){ s=s||new Set(); const govde=s.has("agac")?arfBas("merak",{balonsuz:true}):ANIMALS.robot;   // Soru anteni takılınca sarı balonun yerini alır
   return PARCA.filter(p=>p.alt&&s.has(p.id)).map(p=>p.art).join("")+govde+PARCA.filter(p=>!p.alt&&s.has(p.id)).map(p=>p.art).join("") }
 // Yapay Zekâ sekmesinin altında: parçalı Arf ve yedi yuva
 function parcaPanel(el,d){
@@ -5327,52 +5900,40 @@ window.winEk=(id,n)=>{
 // ---- nesneler: özellik (renk, biçim, göz) + gerçek tür ----
 const RENK={yesil:["yeşil","#3fae5f"],mavi:["mavi","#2f7fd8"],kirmizi:["kırmızı","#e8443a"],turuncu:["turuncu","#f08a24"],sari:["sarı","#ffc93c"],gri:["gri","#7b8794"],beyaz:["beyaz","#f4f6f8"]};
 const TUR={cop:"çöp",canli:"canlı"};
-function balik(f,d){ return `<path d="M12 52 C20 31 52 25 68 42 L88 28 Q84 52 88 76 L68 62 C52 79 20 73 12 52Z" fill="${f}" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/>
-  <path d="M45 33 Q53 52 45 71" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><path d="M57 37 Q63 52 57 67" stroke="${d}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
-  <path d="M34 62 q7 11 16 6 q-5 -7 -16 -6Z" fill="${d}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/>
-  ${eyeQ(27,46,7)}<path d="M15 58 q5 4 10 1" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>` }
-function sise(b,a){ return `<rect x="41" y="8" width="18" height="11" rx="3" fill="${a}" stroke="${K}" stroke-width="2.6"/>
-  <path d="M42 19 H58 V28 C68 33 70 40 70 48 V84 a6 6 0 0 1 -6 6 H36 a6 6 0 0 1 -6 -6 V48 C30 40 32 33 42 28Z" fill="${b}" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/>
-  <path d="M31.4 54 H68.6 V70 H31.4Z" fill="${a}" opacity=".92"/><path d="M37 38 V50 M37 74 V83" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".6"/>` }
-function teneke(f){ return `<rect x="30" y="20" width="40" height="62" rx="7" fill="${f}" stroke="${K}" stroke-width="2.8"/>
-  <rect x="30" y="20" width="40" height="10" rx="4" fill="#c9d3de" stroke="${K}" stroke-width="2.4"/><rect x="30" y="72" width="40" height="10" rx="4" fill="#c9d3de" stroke="${K}" stroke-width="2.4"/>
-  <path d="M31.4 45 H68.6 V57 H31.4Z" fill="#fff" opacity=".88"/><path d="M36 34 V41 M36 61 V68" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>` }
-function ordekCiz(oyuncak){ const y="#ffd84d";
-  return `<g stroke="${K}" stroke-width="2.8" stroke-linejoin="round"><path d="M80 55 l12 -11 l-2 17Z" fill="${y}"/><ellipse cx="56" cy="65" rx="30" ry="21" fill="${y}"/><circle cx="32" cy="41" r="18" fill="${y}"/><path d="M16 40 L3 45.5 L16 51Z" fill="${oyuncak?"#e8443a":"#f08a24"}"/></g>
-  <path d="M48 61 q14 -7 24 4 q-12 10 -24 -4Z" fill="#f2b81e" stroke="${K}" stroke-width="2"/>`
-  +(oyuncak?`<circle cx="27" cy="37" r="5" fill="${K}"/><circle cx="28.6" cy="35.4" r="1.7" fill="#fff"/><path d="M36 26 Q44 28 46 36 M40 74 Q58 84 78 72" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/><circle cx="56" cy="82" r="3.2" fill="#fff6c8" stroke="${K}" stroke-width="1.8"/>`
-           :`${eyeQ(27,37,5.5)}${blushQ(31,49,4)}<path d="M52 84 v6 m-4 0 h8 M64 84 v6 m-4 0 h8" stroke="#f08a24" stroke-width="2.6" stroke-linecap="round" fill="none"/>`) }
+// Çizimler hacimli çizim dilindedir (hacim.js, NESNE3): her nesne silüetinden ve malzemesinden tanınır. Canlıların gözü var,
+// çöplerin yok (oyuncak ördek bilerek gözlüdür: Arf'ı yanıltır). Renk ve biçim, Arf'ın algıladığı özelliklerle aynıdır.
+const YART=Object.fromEntries(Object.keys(H3.NESNE3).map(k=>[k,H3.NESNE3[k]()]));
+const balik=H3.balik3, sise=H3.sise3, teneke=H3.teneke3;
+function ordekCiz(oyuncak){ return oyuncak?YART.lastikordek:YART.ordek }
 const ITEM={
   // çöpler
-  sise_m:{tur:"cop",renk:"mavi",bicim:"uzun",goz:0,ad:"mavi şişe",acc:"mavi şişeyi",dat:"mavi şişeye",art:sise("#a9daf7","#2f7fd8")},
-  sise_y:{tur:"cop",renk:"yesil",bicim:"uzun",goz:0,ad:"yeşil şişe",acc:"yeşil şişeyi",dat:"yeşil şişeye",art:sise("#6fcf8f","#2e8a48")},
-  teneke:{tur:"cop",renk:"kirmizi",bicim:"uzun",goz:0,ad:"kırmızı teneke",acc:"kırmızı tenekeyi",dat:"kırmızı tenekeye",art:teneke("#e8443a")},
-  teneke_y:{tur:"cop",renk:"yesil",bicim:"uzun",goz:0,ad:"yeşil teneke",acc:"yeşil tenekeyi",dat:"yeşil tenekeye",art:teneke("#3fae5f")},
-  terlik:{tur:"cop",renk:"turuncu",bicim:"uzun",goz:0,ad:"turuncu terlik",acc:"turuncu terliği",dat:"turuncu terliğe",
-    art:`<g transform="rotate(16 50 50)"><path d="M50 7 C66 7 70 26 68 44 C66 60 68 74 64 85 C60 95 40 95 36 85 C32 74 34 60 32 44 C30 26 34 7 50 7Z" fill="#f08a24" stroke="${K}" stroke-width="2.8"/><path d="M50 30 L36 56 M50 30 L64 56" stroke="#a84e0c" stroke-width="5.5" stroke-linecap="round"/><circle cx="50" cy="29" r="3.6" fill="#a84e0c" stroke="${K}" stroke-width="1.6"/><path d="M42 72 h16 M43 80 h14" stroke="#c96a14" stroke-width="2.6" stroke-linecap="round" opacity=".8"/></g>`},
-  lastik:{tur:"cop",renk:"gri",bicim:"yuvarlak",goz:0,ad:"eski lastik",acc:"eski lastiği",dat:"eski lastiğe",
-    art:`<circle cx="50" cy="52" r="37" fill="#66727f" stroke="${K}" stroke-width="2.8"/><circle cx="50" cy="52" r="27" fill="none" stroke="#3f4a57" stroke-width="6" stroke-dasharray="5 6"/><circle cx="50" cy="52" r="16" fill="#dfe7ee" stroke="${K}" stroke-width="2.6"/><circle cx="50" cy="52" r="7" fill="#9fb4c9" stroke="${K}" stroke-width="2"/><path d="M22 36 Q30 22 46 18" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".35"/>`},
-  top:{tur:"cop",renk:"kirmizi",bicim:"yuvarlak",goz:0,ad:"kırmızı top",acc:"kırmızı topu",dat:"kırmızı topa",
-    art:`<circle cx="50" cy="54" r="34" fill="#e8443a" stroke="${K}" stroke-width="2.8"/><path d="M21 40 Q50 62 79 40" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M30 31 Q40 22 52 23" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".5"/>`},
-  poset:{tur:"cop",renk:"beyaz",bicim:"yuvarlak",goz:0,ad:"poşet",acc:"poşeti",dat:"poşete",
-    art:`<path d="M42 32 C36 19 30 15 25 19 C27 26 35 30 42 32Z M58 32 C64 19 70 15 75 19 C73 26 65 30 58 32Z" fill="#f4f6f8" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 30 C74 30 86 48 84 66 C82 84 64 90 50 90 C36 90 18 84 16 66 C14 48 26 30 50 30Z" fill="#f4f6f8" stroke="${K}" stroke-width="2.8"/><path d="M30 52 Q44 62 40 78 M62 46 Q70 60 60 80" stroke="#c3ceda" stroke-width="3" fill="none" stroke-linecap="round"/>`},
-  lastikordek:{tur:"cop",renk:"sari",bicim:"yuvarlak",goz:1,ad:"oyuncak ördek",acc:"oyuncak ördeği",dat:"oyuncak ördeğe",art:ordekCiz(true)},
+  sise_m:{tur:"cop",renk:"mavi",bicim:"uzun",goz:0,ad:"mavi şişe",acc:"mavi şişeyi",dat:"mavi şişeye",art:YART.sise_m},
+  sise_y:{tur:"cop",renk:"yesil",bicim:"uzun",goz:0,ad:"yeşil şişe",acc:"yeşil şişeyi",dat:"yeşil şişeye",art:YART.sise_y},
+  teneke:{tur:"cop",renk:"kirmizi",bicim:"uzun",goz:0,ad:"kırmızı teneke",acc:"kırmızı tenekeyi",dat:"kırmızı tenekeye",art:YART.teneke},
+  teneke_y:{tur:"cop",renk:"yesil",bicim:"uzun",goz:0,ad:"yeşil teneke",acc:"yeşil tenekeyi",dat:"yeşil tenekeye",art:YART.teneke_y},
+  terlik:{tur:"cop",renk:"turuncu",bicim:"uzun",goz:0,ad:"turuncu terlik",acc:"turuncu terliği",dat:"turuncu terliğe",art:YART.terlik},
+  lastik:{tur:"cop",renk:"gri",bicim:"yuvarlak",goz:0,ad:"eski lastik",acc:"eski lastiği",dat:"eski lastiğe",art:YART.lastik},
+  top:{tur:"cop",renk:"kirmizi",bicim:"yuvarlak",goz:0,ad:"kırmızı top",acc:"kırmızı topu",dat:"kırmızı topa",art:YART.top},
+  poset:{tur:"cop",renk:"beyaz",bicim:"yuvarlak",goz:0,ad:"poşet",acc:"poşeti",dat:"poşete",art:YART.poset},
+  lastikordek:{tur:"cop",renk:"sari",bicim:"yuvarlak",goz:1,ad:"oyuncak ördek",acc:"oyuncak ördeği",dat:"oyuncak ördeğe",art:YART.lastikordek},
   // canlılar
-  balik_t:{tur:"canli",renk:"turuncu",bicim:"uzun",goz:1,ad:"turuncu balık",acc:"turuncu balığı",dat:"turuncu balığa",art:balik("#ff9b2f","#d9741a")},
-  balik_m:{tur:"canli",renk:"mavi",bicim:"uzun",goz:1,ad:"mavi balık",acc:"mavi balığı",dat:"mavi balığa",art:balik("#58a6ee","#2a6fb8")},
-  kurbaga:{tur:"canli",renk:"yesil",bicim:"yuvarlak",goz:1,ad:"kurbağa",acc:"kurbağayı",dat:"kurbağaya",
-    art:`<g stroke="${K}" stroke-width="2.8" stroke-linejoin="round"><ellipse cx="22" cy="80" rx="13" ry="7" fill="#3f9a45"/><ellipse cx="78" cy="80" rx="13" ry="7" fill="#3f9a45"/><circle cx="33" cy="36" r="13" fill="#5cbf5a"/><circle cx="67" cy="36" r="13" fill="#5cbf5a"/><ellipse cx="50" cy="62" rx="32" ry="25" fill="#5cbf5a"/></g><ellipse cx="50" cy="71" rx="20" ry="12" fill="#b9ecaa"/>${eyeQ(33,36,8)}${eyeQ(67,36,8)}<path d="M33 60 Q50 73 67 60" stroke="${K}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${blushQ(25,63,5)}${blushQ(75,63,5)}`},
-  kaplumbaga:{tur:"canli",renk:"yesil",bicim:"yuvarlak",goz:1,ad:"kaplumbağa",acc:"kaplumbağayı",dat:"kaplumbağaya",
-    art:`<g stroke="${K}" stroke-width="2.8" stroke-linejoin="round"><ellipse cx="34" cy="77" rx="9" ry="8" fill="#9ed37f"/><ellipse cx="70" cy="77" rx="9" ry="8" fill="#9ed37f"/><path d="M86 66 l10 4 l-10 4Z" fill="#9ed37f"/><circle cx="18" cy="56" r="13" fill="#9ed37f"/><path d="M24 71 C24 40 42 27 56 27 C72 27 90 43 90 71Z" fill="#3f9a4c"/></g><path d="M42 46 L50 37 H62 L70 46 M38 59 H76 M56 37 V28 M50 37 L44 59 M62 37 L68 59" stroke="#2a7437" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${eyeQ(14,52,5)}<path d="M9 61 q4 3 8 1" stroke="${K}" stroke-width="2" fill="none" stroke-linecap="round"/>`},
-  ordek:{tur:"canli",renk:"sari",bicim:"yuvarlak",goz:1,ad:"ördek yavrusu",acc:"ördek yavrusunu",dat:"ördek yavrusuna",art:ordekCiz(false)},
-  yengec:{tur:"canli",renk:"kirmizi",bicim:"yuvarlak",goz:1,ad:"yengeç",acc:"yengeci",dat:"yengece",
-    art:`<g stroke="${K}" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="M25 68 l-13 7 M23 76 l-11 11 M75 68 l13 7 M77 76 l11 11" fill="none"/><path d="M29 48 C16 46 9 33 15 22 C19 31 27 31 29 24 C36 34 35 43 29 48Z" fill="#e8443a"/><path d="M71 48 C84 46 91 33 85 22 C81 31 73 31 71 24 C64 34 65 43 71 48Z" fill="#e8443a"/><path d="M40 47 V37 M60 47 V37" fill="none"/><ellipse cx="50" cy="66" rx="29" ry="21" fill="#e8443a"/></g>${eyeQ(40,33,6)}${eyeQ(60,33,6)}${smileQ(50,68,14)}${blushQ(30,68,5)}${blushQ(70,68,5)}`},
-  nilufer:{tur:"canli",renk:"yesil",bicim:"yuvarlak",goz:0,ad:"nilüfer",acc:"nilüferi",dat:"nilüfere",
-    art:`<path d="M50 64 L86.2 53.4 A40 25 0 1 0 89.8 66.2Z" fill="#3fae5f" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/><path d="M50 64 L20 54 M50 64 L26 78 M50 64 L56 87" stroke="#2e8a48" stroke-width="2.4" stroke-linecap="round"/><g transform="translate(44 44)">${[-56,-28,0,28,56].map(a=>`<ellipse cx="0" cy="-13" rx="7.5" ry="13" fill="#f49ac1" stroke="${K}" stroke-width="2" transform="rotate(${a})"/>`).join("")}<ellipse cx="0" cy="0" rx="9" ry="5" fill="#ffc93c" stroke="${K}" stroke-width="2"/></g>`}
+  balik_t:{tur:"canli",renk:"turuncu",bicim:"uzun",goz:1,ad:"turuncu balık",acc:"turuncu balığı",dat:"turuncu balığa",art:YART.balik_t},
+  balik_m:{tur:"canli",renk:"mavi",bicim:"uzun",goz:1,ad:"mavi balık",acc:"mavi balığı",dat:"mavi balığa",art:YART.balik_m},
+  kurbaga:{tur:"canli",renk:"yesil",bicim:"yuvarlak",goz:1,ad:"kurbağa",acc:"kurbağayı",dat:"kurbağaya",art:YART.kurbaga},
+  kaplumbaga:{tur:"canli",renk:"yesil",bicim:"yuvarlak",goz:1,ad:"kaplumbağa",acc:"kaplumbağayı",dat:"kaplumbağaya",art:YART.kaplumbaga},
+  ordek:{tur:"canli",renk:"sari",bicim:"yuvarlak",goz:1,ad:"ördek yavrusu",acc:"ördek yavrusunu",dat:"ördek yavrusuna",art:YART.ordek},
+  yengec:{tur:"canli",renk:"kirmizi",bicim:"yuvarlak",goz:1,ad:"yengeç",acc:"yengeci",dat:"yengece",art:YART.yengec},
+  nilufer:{tur:"canli",renk:"yesil",bicim:"yuvarlak",goz:0,ad:"nilüfer",acc:"nilüferi",dat:"nilüfere",art:YART.nilufer}
 };
 const IKON={
-  cop:`<path d="M26 34 H74 L68 86 a6 6 0 0 1 -6 5 H38 a6 6 0 0 1 -6 -5Z" fill="#f08a24" stroke="${K}" stroke-width="2.8" stroke-linejoin="round"/><rect x="20" y="24" width="60" height="12" rx="5" fill="#f08a24" stroke="${K}" stroke-width="2.8"/><rect x="42" y="15" width="16" height="10" rx="4" fill="#f08a24" stroke="${K}" stroke-width="2.4"/><path d="M40 47 l2 30 M50 47 v30 M60 47 l-2 30" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".75"/>`,
-  canli:`<circle cx="50" cy="56" r="35" fill="#7fd0ea" stroke="${K}" stroke-width="2.8"/><path d="M25 62 q6.5 -7 13 0 t13 0 t13 0 t11 0 M31 76 q6.5 -7 13 0 t13 0 t12 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9"/><path d="M50 52 c-11 -8 -16 -14 -16 -20 a8 8 0 0 1 16 -3 a8 8 0 0 1 16 3 c0 6 -5 12 -16 20z" fill="#22a165" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`
+  cop:`<g stroke="${K}" stroke-linejoin="round"><path d="M27 34 H73 L67 86 a6 6 0 0 1 -6 5 H39 a6 6 0 0 1 -6 -5Z" fill="#f08a24" stroke-width="2.8"/>
+    <rect x="21" y="24" width="58" height="12" rx="5" fill="#f59a3c" stroke-width="2.8"/><rect x="42" y="15" width="16" height="10" rx="4" fill="#f59a3c" stroke-width="2.4"/></g>
+    <path d="M40 47 l2 30 M50 47 v30 M60 47 l-2 30" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>`,
+  canli:`<circle cx="50" cy="52" r="38" fill="#d6f3df" stroke="${K}" stroke-width="2.8"/>
+    <path d="M30 80 C38 74 62 74 70 80" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M50 78 V50" stroke="${K}" stroke-width="7" stroke-linecap="round"/><path d="M50 78 V50" stroke="#3fae5f" stroke-width="3.6" stroke-linecap="round"/>
+    <g stroke="${K}" stroke-width="2.6" stroke-linejoin="round"><path d="M50 56 C44 40 30 36 20 40 C24 52 36 60 50 56Z" fill="#5cbf5a"/><path d="M50 50 C56 32 70 26 82 30 C78 44 66 52 50 50Z" fill="#3fae5f"/></g>
+    <path d="M27 42 Q36 44 44 52 M76 33 Q66 36 57 46" stroke="#c9f0b4" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
 };
 const ikon=(ad,cls)=>`<svg viewBox="0 0 100 100" ${cls?`class="${cls}"`:""} aria-hidden="true">${IKON[ad]}</svg>`;
 const kart=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ITEM[k].art}</svg>`;
@@ -5455,16 +6016,93 @@ function cozum(st){ const L=st.L;
 }
 
 // ---- çizim ----
-function arfCiz(isaret,salla){ // 0..124 × 0..136
-  return `<path d="M2 112 Q50 132 98 112 L90 127 Q50 139 10 127Z" fill="#b97a44" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/>
-    <path d="M26 82 L10 96 M74 82 L94 70" stroke="${K}" stroke-width="9" stroke-linecap="round"/><path d="M26 82 L10 96 M74 82 L94 70" stroke="#8a5cd6" stroke-width="5" stroke-linecap="round"/>
-    <g class="zag${salla?" salla":""}"><path d="M94 72 L106 34" stroke="${K}" stroke-width="5" stroke-linecap="round"/><path d="M94 72 L106 34" stroke="#b97a44" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="110" cy="24" rx="13" ry="10" fill="rgba(255,255,255,.55)" stroke="${K}" stroke-width="2.6"/><path d="M101 20 L119 28 M101 28 L119 20 M110 14 V34" stroke="${K}" stroke-width="1.1" opacity=".5"/></g>
-    <rect x="26" y="66" width="48" height="48" rx="13" fill="#8a5cd6" stroke="${K}" stroke-width="2.6"/>
-    <rect x="35" y="77" width="30" height="23" rx="7" fill="#fff" stroke="${K}" stroke-width="2"/>
-    <text x="50" y="95" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="19" fill="${isaret==="✗"?"#e8443a":isaret==="✓"?"#178a52":K}">${isaret||"…"}</text>
-    <svg x="19" y="2" width="62" height="62" viewBox="0 0 100 100">${ANIMALS.robot}</svg>`;
-}
+function arfCiz(isaret,salla,ifade){ return H3.arfGovde3(isaret,ifade,salla) }   // 0..124 × 0..136 · gövdedeki ekran kararı gösterir, yüz ifadesi kararın sonucunu
+// ---- Gölet sahnesi (10 Aralık 2026): derinlikli arka plan. Uzak katman çizgisiz ve soluk, orta katman ince konturlu,
+// ön katman lacivert konturlu; içindeki karakterler ve nesneler hacimli çizimdir (hacim.js).
+// Sahne 640×400'dür. Göl Devriyesi'nin çekirdeği (Arf, nesne, hedefler) ortadaki 640×236'lık şeritte durur:
+// çekirdek katman translate(0 82) ile yerleşir, yani içindeki koordinatlar eski 640×236 sahneninkilerle aynıdır.
+// Telefonda yalnızca bu şerit görünür (preserveAspectRatio "slice" + CSS aspect-ratio 640/236); geniş ekranda sahnenin tamamı.
+const GS=(function(){
+// ---------- ortak parçalar ----------
+const bulut=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><path d="M-30 4 C-34 -6 -24 -12 -16 -9 C-14 -20 4 -22 9 -12 C18 -16 30 -9 27 0 C34 2 32 10 24 10 H-24 C-32 10 -34 6 -30 4Z" fill="#fff"/><path d="M-24 10 C-30 10 -32 7 -30 5 C-20 8 10 8 27 3 C31 6 29 10 24 10Z" fill="#dff0f6"/></g>`;
+// uzak ağaç (çizgisiz) · orta ağaç (ince kontur, iki ton)
+const uzakAgac=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c||"#a9dbae"}"/>`;
+const agac=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><rect x="-3" y="-12" width="6" height="14" rx="2" fill="#9a6a3c" stroke="${K}" stroke-width="1.6"/>
+  <path d="M-17 -13 C-22 -24 -11 -32 -3 -28 C1 -39 19 -37 19 -26 C28 -24 28 -11 19 -9 C15 -2 3 -2 -2 -7 C-8 -2 -17 -5 -17 -13Z" fill="#5cb868"/>
+  <path d="M19 -26 C28 -24 28 -11 19 -9 C15 -2 3 -2 -2 -7 C6 -6 14 -10 16 -17 C17 -20 18 -23 19 -26Z" fill="#429a52"/>
+  <path d="M-11 -20 C-10 -25 -5 -27 -1 -25" stroke="#a8e3a4" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M-17 -13 C-22 -24 -11 -32 -3 -28 C1 -39 19 -37 19 -26 C28 -24 28 -11 19 -9 C15 -2 3 -2 -2 -7 C-8 -2 -17 -5 -17 -13Z" fill="none" stroke="${K}" stroke-width="1.8" stroke-linejoin="round"/></g>`;
+// uzaktaki kasaba evi (çizgisiz, soluk)
+const uzakEv=(x,y,s,cati)=>`<g transform="translate(${x} ${y}) scale(${s||1})"><rect x="-8" y="-10" width="16" height="10" fill="#fff6e6"/><path d="M-11 -10 L0 -19 L11 -10Z" fill="${cati||"#f2a48e"}"/><rect x="-2" y="-6" width="4" height="6" fill="#d9c7a8"/></g>`;
+// kamış: ince (orta katman) ya da kalın (ön katman)
+const kamis=(x,y,h,e,on)=>{ const sw=on?3.8:2.6, bw=on?9:6.4, bh=on?24:16, ust=`${x+e} ${y-h}`;
+  return `<path d="M${x} ${y} Q${x+e*.25} ${y-h*.55} ${ust}" stroke="${K}" stroke-width="${sw+(on?2.4:1.6)}" fill="none" stroke-linecap="round"/><path d="M${x} ${y} Q${x+e*.25} ${y-h*.55} ${ust}" stroke="${on?"#3f9a55":"#5aae68"}" stroke-width="${sw-0.6}" fill="none" stroke-linecap="round"/>
+  <g transform="translate(${ust}) rotate(${e*1.1})"><path d="M0 ${-bh+2} v${-(on?9:6)}" stroke="${K}" stroke-width="${on?2:1.5}" stroke-linecap="round"/><rect x="${-bw/2}" y="${-bh}" width="${bw}" height="${bh}" rx="${bw/2}" fill="#8a5a2b" stroke="${K}" stroke-width="${on?2.2:1.6}"/><path d="M${-bw/2+1.6} ${-bh+4} v${bh-8}" stroke="#b07a40" stroke-width="${on?2:1.4}" stroke-linecap="round"/></g>` };
+const saz=(x,y,h,e,c,on)=>`<path d="M${x} ${y} Q${x+e*.4} ${y-h*.6} ${x+e} ${y-h} Q${x+e*.1+3} ${y-h*.5} ${x+(on?7:5)} ${y}Z" fill="${c}" ${on?`stroke="${K}" stroke-width="2" stroke-linejoin="round"`:`stroke="${K}" stroke-width="1.3" stroke-linejoin="round"`}/>`;
+// nilüfer yaprağı (çentik sağda); cicek: pembe çiçek; ince: uzak/çizgisiz
+const yaprak=(cx,cy,rx,ry,o)=>{ o=o||{}; const d=`M0 0 L${(rx*.95).toFixed(1)} ${(-ry*.42).toFixed(1)} A${rx} ${ry} 0 1 0 ${(rx*1.02).toFixed(1)} ${(ry*.18).toFixed(1)}Z`;
+  if(o.ince) return `<g transform="translate(${cx} ${cy})${o.cevir?" scale(-1 1)":""}"><path d="${d}" fill="${o.renk||"#6cc47c"}"/></g>`;
+  return `<g transform="translate(${cx} ${cy})${o.cevir?" scale(-1 1)":""}"><path d="${d}" fill="#49b463"/><path d="M${-rx*.98} ${ry*.16} A${rx} ${ry} 0 0 0 ${rx*.98} ${ry*.3} L${(rx*1.02).toFixed(1)} ${(ry*.18).toFixed(1)} A${rx} ${ry} 0 0 1 ${-rx} 0Z" fill="#2f9049"/>
+    <path d="M0 0 L${-rx*.8} ${-ry*.4} M0 0 L${-rx*.62} ${ry*.62} M0 0 L${rx*.16} ${ry*.92} M0 0 L${-rx*.2} ${-ry*.86}" stroke="#2a7f41" stroke-width="2" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${o.cicek?`<g transform="translate(${-rx*.28} ${-ry*.5}) scale(${o.cicek})">${[-60,-30,0,30,60].map(a=>`<path d="M0 0 C-6 -5 -6 -17 0 -23 C6 -17 6 -5 0 0Z" fill="${a%60?"#fbd3e5":"#f48fbd"}" stroke="${K}" stroke-width="1.8" stroke-linejoin="round" transform="rotate(${a})"/>`).join("")}<circle r="4" fill="#ffc93c" stroke="${K}" stroke-width="1.6"/></g>`:""}</g>` };
+const dalga=(x,y,o)=>`<path d="M${x} ${y} q10 -8 20 0 t20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="${o||.6}"/>`;
+
+// ---------- Gölet: arka plan (640×400) ----------
+// su: [üst, orta, alt] su renkleri (kirlenince yeşile döner)
+const SU={temiz:["#b9e8f5","#93d7ed","#77c8e4"],bulanik:["#bbdfd2","#9bd0c0","#84bfae"],kirli:["#c6d6b2","#a9c193","#93ad7e"]};
+function arka(su,o){ su=su||SU.temiz; o=o||{};
+  return `<rect width="640" height="126" fill="#e4f7fb"/><rect width="640" height="46" fill="#f1fbfd"/>
+    <circle cx="560" cy="42" r="36" fill="#fff3c9" opacity=".6"/><circle cx="560" cy="42" r="24" fill="#ffe59a"/>
+    ${bulut(120,34,1)}${bulut(338,22,.8)}${bulut(452,58,.62)}
+    <path d="M0 94 C60 70 120 66 180 82 C240 60 310 56 380 78 C440 62 520 60 580 76 C610 71 630 73 640 75 V126 H0Z" fill="#cfeccd"/>
+    ${uzakEv(108,74,1,"#f2a48e")}${uzakEv(132,78,.8,"#8fb8e8")}${uzakEv(322,62,.9,"#f2a48e")}${uzakEv(346,66,.72,"#f5cf7a")}
+    ${[[62,80,9],[84,74,11],[156,80,8],[232,68,10],[256,64,12],[290,62,8],[404,72,10],[430,66,12],[474,64,9],[604,74,11],[626,72,8]].map(a=>uzakAgac(a[0],a[1],a[2],a[2]>10?"#a2d7a8":"#b3e0b6")).join("")}
+    <path d="M0 108 C90 92 170 102 250 106 C330 93 410 97 490 106 C560 97 610 99 640 101 V126 H0Z" fill="#a5db86"/>
+    <path d="M0 116 C90 110 200 118 320 114 C440 110 540 118 640 113 V126 H0Z" fill="#86c873"/>
+    ${agac(206,108,.8)}${agac(300,104,1)}${o.sagBos?agac(404,107,.7):agac(432,107,.78)}
+    <rect y="120" width="640" height="280" fill="${su[0]}"/>
+    <path d="M0 120 C100 116 220 124 320 120 C440 116 540 124 640 119 V131 C540 136 440 128 320 132 C220 136 100 128 0 132Z" fill="#8fcfa8" opacity=".55"/>
+    ${[[0,-6],[18,3],[34,-3]].map((a,i)=>saz(14+a[0],124,34+i*6,a[1],"#7cc487")).join("")}${kamis(26,124,52,-4)}${kamis(46,124,40,5)}${kamis(66,123,30,2)}
+    ${o.sagBos?"":[[0,4],[16,-3]].map((a,i)=>saz(452+a[0],123,28+i*8,a[1],"#7cc487")).join("")+kamis(464,123,44,4)+kamis(482,122,32,-3)+kamis(628,122,30,-3)}${kamis(402,121,26,3)}
+    <path d="M70 140 h26 M118 148 h14 M286 139 h30 M344 147 h12 M462 142 h22 M214 152 h10" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+    ${yaprak(168,146,15,5,{ince:1})}${yaprak(196,154,10,3.6,{ince:1,cevir:1})}${yaprak(452,152,13,4.4,{ince:1,cevir:1})}<circle cx="164" cy="143" r="3" fill="#f7a9cc"/>
+    <path d="M0 296 C70 284 150 308 230 296 S390 284 470 296 S590 308 640 296 V400 H0Z" fill="${su[1]}"/>
+    <path d="M0 354 C80 342 170 364 260 354 S430 342 520 354 S610 362 640 356 V400 H0Z" fill="${su[2]}"/>` }
+// ön plan: büyük nilüfer yaprakları ve kamışlar (640×400'ün alt şeridi)
+function onPlan(){
+  return `${dalga(206,346)}${dalga(404,372,.5)}
+    ${yaprak(96,378,58,19,{cicek:1.25})}${yaprak(312,392,34,11,{cevir:1})}${yaprak(548,380,62,20,{cevir:1})}
+    ${saz(600,402,50,8,"#3f9a55",1)}${saz(612,402,64,-4,"#4fb065",1)}${kamis(626,402,78,-6,1)}
+    ${saz(4,402,44,6,"#4fb065",1)}${kamis(16,402,60,5,1)}` }
+
+const yazi=(x,y,t,boy,renk)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="${boy||19}" fill="${renk||K}">${t}</text>`;
+// hedefler: Çöp (iskeledeki kova) · Canlı (nilüferli koydaki tabela). on: Arf'ın bu kez gönderdiği yer.
+function hedefCop(on,say){ return `<g transform="translate(566 60)">
+    ${on?`<rect x="-52" y="-54" width="104" height="120" rx="22" fill="#fff" opacity=".92" stroke="#f08a24" stroke-width="6"/>`:""}
+    <g stroke="${K}" stroke-linejoin="round"><rect x="-40" y="34" width="9" height="20" rx="2" fill="#a86f38" stroke-width="2"/><rect x="31" y="34" width="9" height="20" rx="2" fill="#a86f38" stroke-width="2"/>
+    <rect x="-48" y="24" width="96" height="12" rx="3.5" fill="#cf9455" stroke-width="2.4"/></g>
+    <path d="M-24 24 v12 M0 24 v12 M24 24 v12" stroke="${K}" stroke-width="1.4" opacity=".45"/><path d="M-44 27.6 h88" stroke="#e7b77e" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="0" cy="25" rx="22" ry="3" fill="${K}" opacity=".18"/><svg x="-30" y="-37" width="60" height="68" viewBox="0 6 100 96" preserveAspectRatio="none">${IKON.cop}</svg>
+    <rect x="-40" y="40" width="80" height="24" rx="12" fill="#fff" stroke="${K}" stroke-width="2"/>${yazi(0,58,cap(TUR.cop)+(say?" · "+say:""),17)}</g>` }
+function hedefCanli(on,say){ return `<g transform="translate(566 174)">
+    ${on?`<rect x="-52" y="-52" width="104" height="116" rx="22" fill="#fff" opacity=".92" stroke="#22a165" stroke-width="6"/>`:""}
+    ${saz(30,34,40,5,"#5aae68")}${kamis(38,34,52,-3)}${saz(-40,32,26,-4,"#7cc487")}
+    ${yaprak(-4,26,40,12,{})}
+    <path d="M0 8 V27" stroke="${K}" stroke-width="6" stroke-linecap="round"/><path d="M0 8 V27" stroke="#a86f38" stroke-width="3" stroke-linecap="round"/><svg x="-27" y="-44" width="54" height="54" viewBox="0 0 100 100">${IKON.canli}</svg>
+    <rect x="-42" y="38" width="84" height="24" rx="12" fill="#fff" stroke="${K}" stroke-width="2"/>${yazi(0,56,cap(TUR.canli)+(say?" · "+say:""),17)}</g>` }
+// durak sayfasının üst resmi (640×170): sorun çözülmeden çöpler suda, çözülünce nilüferler açar
+function durak(temiz){
+  const N=(k,x,y,w,d)=>`<svg x="${x}" y="${y}" width="${w}" height="${w}" viewBox="0 0 100 100"${d?` transform="rotate(${d} ${x+w/2} ${y+w/2})"`:""}>${ITEM[k].art}</svg>`;
+  return `<svg viewBox="0 0 640 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="translate(0 -30)">${arka(SU.temiz,{sagBos:1})}</g>
+    <path d="M0 150 C70 140 150 160 230 150 S390 140 470 150 S590 160 640 150 V170 H0Z" fill="#93d7ed"/>
+    ${dalga(110,134,.6)}${dalga(250,118,.5)}
+    ${temiz?yaprak(150,128,30,9,{cicek:.9})+yaprak(300,146,36,11,{cevir:1,cicek:1})+yaprak(392,118,18,6,{})
+      :N("sise_m",96,98,44,-14)+N("poset",188,112,46)+N("teneke",282,100,42,18)+N("lastik",356,118,40)}
+    ${yaprak(526,152,76,17,{})}<ellipse cx="530" cy="151" rx="40" ry="6" fill="${K}" opacity=".14"/><svg x="470" y="40" width="120" height="120" viewBox="0 0 100 100">${ANIMALS.kurbaga}</svg>
+    ${saz(618,172,50,6,"#3f9a55",1)}${kamis(630,172,74,-4,1)}${saz(8,172,40,5,"#4fb065",1)}</svg>` }
+return {SU,arka,onPlan,hedefCop,hedefCanli,durak,yaprak};
+})();
 function hedef(tur,cx,cy,on,say){
   return `<g transform="translate(${cx} ${cy})"><rect x="-50" y="-52" width="100" height="104" rx="20" fill="#fff" opacity="${on?1:.78}" stroke="${on?(tur==="cop"?"#f08a24":"#22a165"):"none"}" stroke-width="6"/>
     <svg x="-31" y="-48" width="62" height="62" viewBox="0 0 100 100">${IKON[tur]}</svg>
@@ -5478,22 +6116,26 @@ function sahne(st){
   const karar_=lk&&lk.step==="karar"?lk:pr, pred=karar_?karar_.pred:null;
   // toplanmayan her çöp suyu bulandırır: yanlış kararın bedeli gölde görünür
   const kacan=(st.res||[]).filter(r=>r.pred!=="cop"&&ITEM[r.k].tur==="cop").length;
-  const su=kacan>=2?["#c6d6b2","#a9c193"]:kacan===1?["#bbdfd2","#9bd0c0"]:["#b4e6f4","#93d7ed"];
-  // devriye canlandırması: nesne akıntıyla gelir; çöp kovaya, canlı suya; yanlış ağa giren canlı geri zıplar, kaçan çöp sürüklenir
-  let hareket="", soz2="";
+  const su=GS.SU[kacan>=2?"kirli":kacan===1?"bulanik":"temiz"];
+  // devriye canlandırması: nesne akıntıyla gelir; çöp kovaya, canlı suya; yanlış ağa giren canlı geri zıplar, kaçan çöp sürüklenir.
+  // Çöp kaçınca ya da gölde kalınca haberi nilüferin üstündeki Kuki verir.
+  let hareket="", soz2="", kukiSoz="";
   if(lk){ const tur=ITEM[lk.k].tur;
     if(lk.step==="gor") hareket=" gel";
     else if(lk.step==="karar"){
       if(lk.pred==="cop"){ hareket=tur==="cop"?" atcop":" zipla"; if(tur!=="cop") soz2=laf(456,4,"Ben canlıyım!","#178a52") }
-      else if(lk.pred==="canli"){ hareket=tur==="canli"?" yuz":" kac"; if(tur!=="canli") soz2=laf(452,198,"Çöp kaçtı!","#c2410c") }
-      else { hareket=" titre"; if(tur==="cop") soz2=laf(452,198,"Çöp gölde kaldı!","#c2410c") } } }
+      else if(lk.pred==="canli"){ hareket=tur==="canli"?" yuz":" kac"; if(tur!=="canli") kukiSoz="Çöp kaçtı!" }
+      else { hareket=" titre"; if(tur==="cop") kukiSoz="Çöp gölde kaldı!" } } }
   else if(egit&&st.cur) hareket=" pop";
-  let s=`<svg class="board ogretb${st.phase!=="train"?" akiyor":""}" viewBox="0 0 640 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gölet: Robot Arf ve sıradaki nesne">
-    <rect width="640" height="236" rx="26" fill="${su[0]}"/><path d="M0 132 C70 120 150 144 230 132 S390 120 470 132 S590 144 640 132 V210 a26 26 0 0 1 -26 26 H26 a26 26 0 0 1 -26 -26Z" fill="${su[1]}"/>
-    <g class="zdalga"><path d="M200 206 q12 -9 24 0 t24 0 M400 214 q12 -9 24 0 t24 0 M250 26 q10 -8 20 0 t20 0 M470 150 q10 -8 20 0 t20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></g>
-    ${kacan?[[214,204],[300,216],[176,190]].slice(0,kacan).map((p,i)=>`<g opacity=".85">${i%2?DECO.teneke(p[0],p[1],1.25):DECO.sise(p[0],p[1],1.25)}</g>`).join(""):""}
-    ${hedef("cop",566,60,pred==="cop",st.res&&st.res.length?say.cop:0)}${hedef("canli",566,174,pred==="canli",st.res&&st.res.length?say.canli:0)}
-    <circle cx="352" cy="124" r="84" fill="#fff" opacity=".9"/>`;
+  const sayi=st.res&&st.res.length;
+  let s=`<svg class="board ogretb${st.phase!=="train"?" akiyor":""}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gölet: Robot Arf teknede, ortada sıradaki nesne, sağda çöp iskelesi ve canlıların koyu, nilüferin üstünde Kurbağa Kuki">
+    ${GS.arka(su)}<g transform="translate(0 82)">
+    <path d="M0 132 C70 120 150 144 230 132 S390 120 470 132 S590 144 640 132 V214 C590 226 550 202 470 214 S310 226 230 214 S70 202 0 214Z" fill="${su[1]}"/>
+    <g class="zdalga"><path d="M200 206 q12 -9 24 0 t24 0 M56 150 q12 -9 24 0 t24 0 M250 52 q10 -8 20 0 t20 0 M470 150 q10 -8 20 0 t20 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/></g>
+    ${kacan?[[196,186,"sise_m",-16],[284,198,"teneke",14],[158,172,"sise_y",20]].slice(0,kacan).map(p=>`<svg x="${p[0]}" y="${p[1]}" width="34" height="34" viewBox="0 0 100 100" opacity=".9" transform="rotate(${p[3]} ${p[0]+17} ${p[1]+17})">${ITEM[p[2]].art}</svg>`).join(""):""}
+    ${GS.hedefCop(pred==="cop",sayi?say.cop:0)}${GS.hedefCanli(pred==="canli",sayi?say.canli:0)}
+    <ellipse cx="352" cy="203" rx="92" ry="11" fill="#fff" opacity=".3"/><circle cx="352" cy="124" r="84" fill="#fff" opacity=".9"/><circle cx="352" cy="124" r="84" fill="none" stroke="#fff" stroke-width="3"/>
+    <path d="M290 84 A76 76 0 0 1 322 54" stroke="#d6eef7" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   if(k) s+=`<g class="zobj${hareket}"><svg x="278" y="50" width="148" height="148" viewBox="0 0 100 100">${ITEM[k].art}</svg></g>`;
   else s+=`<text x="352" y="132" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="20" fill="#7aa7b8">${st.phase==="train"?(st.nb.length?"Defter hazır":"Bir kart seç"):""}</text>`;
   if(pred&&!lk){ const ty=pred==="cop"?60:174;   // sonuç incelemesi: ok, Arf'ın nereye gönderdiğini gösterir
@@ -5502,18 +6144,22 @@ function sahne(st){
   if(pred) s+=`<g class="zrozet" transform="translate(414 62)"><circle r="23" fill="${karar_.ok?"#22a165":"#e8443a"}" stroke="#fff" stroke-width="4"/>${karar_.ok?`<path d="M-10 0 l7 8 l13 -15" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`:`<path d="M-9 -9 L9 9 M9 -9 L-9 9" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/>`}</g>`;
   if(karar_&&!pred) s+=`<g class="zrozet" transform="translate(414 62)"><circle r="23" fill="#e8443a" stroke="#fff" stroke-width="4"/><text y="10" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="30" fill="#fff">?</text></g>`;
   s+=soz2;
-  // Arf ve konuşma balonu
-  let soz="", isaret="…";
-  if(lk){ if(lk.step==="gor"){ soz="Bakıyorum…"; isaret="?" }
-    else if(lk.step==="bak"){ soz=lk.r.pred?"Buna benziyor!":lk.r.max?"Hmm, kararsızım…":"Hiç görmedim!"; isaret=lk.r.pred?"!":"?" }
-    else if(lk.step==="sor"){ soz="Sen söyle!"; isaret="?" }
-    else { soz=lk.asked?`Tamam: ${TUR[lk.pred]}!`:lk.pred?`${cap(TUR[lk.pred])}!`:(lk.r.max?"Karar veremedim.":"Tanımıyorum."); isaret=lk.ok?"✓":"✗" } }
-  else if(pr){ soz=pr.asked?`Sordum: ${TUR[pr.pred]}.`:pr.pred?`${cap(TUR[pr.pred])}!`:(pr.max?"Karar veremedim.":"Tanımıyorum."); isaret=pr.ok?"✓":"✗" }
-  s+=`<g transform="translate(22 80) scale(1.1)">${arfCiz(isaret,!!lk&&lk.step==="karar"&&lk.pred==="cop")}</g>`;
+  // Kuki: nilüferin üstünde, olanı izler
+  s+=`<ellipse cx="468" cy="226" rx="44" ry="7" fill="#fff" opacity=".3"/>${GS.yaprak(468,220,40,11,{})}<svg x="440" y="170" width="56" height="56" viewBox="0 0 100 100">${ANIMALS.kurbaga}</svg>`;
+  if(kukiSoz){ const w=kukiSoz.length*9.4+28, x=434-w;
+    s+=`<g class="zlaf" transform="translate(${x} 192)"><path d="M${w-2} 9 l14 7 l-14 7Z" fill="#fff" stroke="#178a52" stroke-width="2.6" stroke-linejoin="round"/><rect width="${w}" height="32" rx="14" fill="#fff" stroke="#178a52" stroke-width="2.6"/><path d="M${w-1.2} 11.6 v8.8" stroke="#fff" stroke-width="3.4"/><text x="${w/2}" y="22" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="17" fill="#178a52">${kukiSoz}</text></g>`; }
+  // Arf teknede (büyük) ve konuşma balonu
+  let soz="", isaret="…", ifade="merak";
+  if(lk){ if(lk.step==="gor"){ soz="Bakıyorum…"; isaret="?"; ifade="dusun" }
+    else if(lk.step==="bak"){ soz=lk.r.pred?"Buna benziyor!":lk.r.max?"Hmm, kararsızım…":"Hiç görmedim!"; isaret=lk.r.pred?"!":"?"; ifade=lk.r.pred?"emin":"emindegil" }
+    else if(lk.step==="sor"){ soz="Sen söyle!"; isaret="?"; ifade="emindegil" }
+    else { soz=lk.asked?`Tamam: ${TUR[lk.pred]}!`:lk.pred?`${cap(TUR[lk.pred])}!`:(lk.r.max?"Karar veremedim.":"Tanımıyorum."); isaret=lk.ok?"✓":"✗"; ifade=lk.ok?"sevindi":"yanildi" } }
+  else if(pr){ soz=pr.asked?`Sordum: ${TUR[pr.pred]}.`:pr.pred?`${cap(TUR[pr.pred])}!`:(pr.max?"Karar veremedim.":"Tanımıyorum."); isaret=pr.ok?"✓":"✗"; ifade=pr.ok?"sevindi":"yanildi" }
+  s+=`<ellipse cx="92" cy="232" rx="80" ry="7" fill="#fff" opacity=".34"/><g transform="translate(14 54) scale(1.3)">${arfCiz(isaret,!!lk&&lk.step==="karar"&&lk.pred==="cop",ifade)}</g>`;
   if(soz){ const w=Math.max(96,soz.length*10.6+30);
-    s+=`<g transform="translate(92 10)"><path d="M30 44 l-10 20 l26 -20Z" fill="#fff" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/><rect width="${w}" height="46" rx="16" fill="#fff" stroke="${K}" stroke-width="2.6"/><path d="M22 44.6 H44" stroke="#fff" stroke-width="4"/>
+    s+=`<g transform="translate(100 8)"><path d="M30 44 l-10 20 l26 -20Z" fill="#fff" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/><rect width="${w}" height="46" rx="16" fill="#fff" stroke="${K}" stroke-width="2.6"/><path d="M22 44.6 H44" stroke="#fff" stroke-width="4"/>
       <text x="${w/2}" y="30" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="20" fill="${K}">${soz}</text></g>`; }
-  return s+`</svg>`;
+  return s+`</g>${GS.onPlan()}</svg>`;
 }
 function ozCip(k,S,hit){ return S.map(f=>`<span class="zchip${hit&&hit.includes(f)?" hit":""}">${f==="renk"?`<i style="background:${RENK[ITEM[k].renk][1]}"></i>`:f==="bicim"?`<i class="${ITEM[k].bicim==="uzun"?"uz":"yu"}"></i>`:`<i class="goz${ITEM[k].goz?"":" yok"}"></i>`}${OZ[f](k)}</span>`).join("") }
 function serit(st){
@@ -5643,7 +6289,7 @@ regAct("ogret",{
 });
 // test ve geliştirme için (oyun içinde kullanılmaz)
 window.__bidikYZ={ITEM,LV,karar,sonuc,cozum,neden,sens,hiz:v=>{ AT.hizli=!!v }};
-Object.assign(AT,{PARCA,parcalar,arfTam,oyunBitti,oyunlar:YZDURAK.map(dk=>dk.acts[0].play.mode),K,cap,bekle,ITEM,RENK,TUR,IKON,ikon,kart,karar,ortak,OZ,ORTAK,arfCiz,hedef,laf,balik,sise,teneke,ordekCiz});
+Object.assign(AT,{goletDurak:GS.durak,PARCA,parcalar,arfTam,oyunBitti,oyunlar:YZDURAK.map(dk=>dk.acts[0].play.mode),K,cap,bekle,ITEM,RENK,TUR,IKON,ikon,kart,karar,ortak,OZ,ORTAK,arfCiz,hedef,laf,balik,sise,teneke,ordekCiz,arfBas});
 })();
 // ===== Yapay Zekâ 1 · Mahalle · Çiz, Arf Tanısın: çizim tanıma =====
 // Fikir: Quick, Draw! benzeri bir tanıma oyununun şeffaf ve küçük hâli. Arf çizimi 12 × 12 kareye indirir,
@@ -6697,28 +7343,23 @@ const {K,cap,bekle,ITEM}=AT;
 // ---- resimler: zemin + canlı + (varsa) makinenin hatası ----
 const zemin=(tur,v)=>tur==="su"?`<rect width="120" height="100" fill="#bfe6f5"/><ellipse cx="${20+v*22}" cy="84" rx="26" ry="9" fill="#8fd08a" opacity=".8"/><ellipse cx="${96-v*14}" cy="${16+v*4}" rx="20" ry="7" fill="#8fd08a" opacity=".6"/><path d="M0 ${52+v*6} q30 -6 60 0 t60 0" stroke="#fff" stroke-width="2" fill="none" opacity=".6"/>`
   :`<rect width="120" height="100" fill="#cfeec0"/><path d="M${-10+v*8} 100 Q40 ${30+v*10} 130 ${10+v*8} L130 100Z" fill="#8fd08a"/><path d="M${10+v*6} 96 Q50 50 124 ${22+v*6}" stroke="#5aa84c" stroke-width="2.4" fill="none"/>`;
-function ugur(sol,sag,anten){
-  const bacak=(n,yon)=>Array.from({length:n},(_,i)=>{ const y=42+(i+.5)*(40/n); return `<path d="M${60+yon*21} ${y} l${yon*15} ${-5+i*3.4} l${yon*6} 6" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` }).join("");
-  const ant=(anten===3?[-9,0,9]:[-8,8]).map(dx=>`<path d="M${60+dx*.5} 24 q${dx*.6} -9 ${dx*1.4} -13" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${60+dx*1.9}" cy="10" r="2.6" fill="${K}"/>`).join("");
-  return `<ellipse cx="60" cy="94" rx="27" ry="4" fill="${K}" opacity=".14"/>`+bacak(sol,-1)+bacak(sag,1)+ant+`<circle cx="60" cy="31" r="12" fill="${K}"/><ellipse cx="60" cy="62" rx="26" ry="28" fill="#e8443a" stroke="${K}" stroke-width="2.8"/><path d="M60 35 V90" stroke="${K}" stroke-width="2.4"/>`
-    +[[-12,50,5],[12,50,5],[-14,68,5.5],[14,68,5.5],[-8,82,3.6],[8,82,3.6]].map(b=>`<circle cx="${60+b[0]}" cy="${b[1]}" r="${b[2]}" fill="${K}"/>`).join("")+`<circle cx="55" cy="28" r="2.6" fill="#fff"/><circle cx="65" cy="28" r="2.6" fill="#fff"/>`;
-}
+const ugur=H3.ugur3;   // uğur böceği (üstten): bacak ve anten sayısı hatayı taşır
 // hata: ek = canlının üstüne çizilen fazlalık (canlının 100×100 çiziminde) · halka = sahnedeki yeri [x,y,rx,ry] · neden/ipucu
 const HATA={
-  "3goz":{ek:()=>`<circle cx="50" cy="27" r="13" fill="#5cbf5a" stroke="${K}" stroke-width="2.8"/>${eyeQ(50,27,8)}`,halka:[58,28,17],neden:"Kurbağanın iki gözü olur; bunda üç tane var.",ipucu:"Gözleri say."},
-  "bacak":{ek:()=>`<path d="M38 70 v15 h-7 M56 71 v14 h7" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,halka:[55,78,18],neden:"Balığın bacağı olmaz. Resim makinesi parçaları birbirine karıştırmış.",ipucu:"Balığın nesi olmaz?"},
+  "3goz":{ek:H3.HATA3["3goz"],halka:[58,28,17],neden:"Kurbağanın iki gözü olur; bunda üç tane var.",ipucu:"Gözleri say."},
+  "bacak":{ek:H3.HATA3["bacak"],halka:[55,78,18],neden:"Balığın bacağı olmaz. Resim makinesi parçaları birbirine karıştırmış.",ipucu:"Balığın nesi olmaz?"},
   "7bacak":{halka:[97,64,14,27],neden:"Uğur böceğinin altı bacağı olur; bunda yedi tane var.",ipucu:"Bacakları say: böceklerin altı bacağı olur."},
   "3anten":{halka:[60,14,19,11],neden:"Böceklerin iki anteni olur; bunda üç tane var. İnce hatalar ancak dikkatli bakınca görünür.",ipucu:"Başının üstüne bak."},
-  "3bacak":{ek:()=>`<path d="M40 84 v6 m-4 0 h8" stroke="#f08a24" stroke-width="2.6" stroke-linecap="round" fill="none"/>`,halka:[56,88,17,9],neden:"Ördeğin iki bacağı olur; bunda üç tane var.",ipucu:"Ayaklara bak."},
-  "teker":{ek:()=>[34,70].map(x=>`<circle cx="${x}" cy="80" r="10" fill="#3f4a57" stroke="${K}" stroke-width="2.6"/><circle cx="${x}" cy="80" r="3.4" fill="#c9d3de"/>`).join(""),halka:[60,79,29,14],neden:"Kaplumbağanın tekerleği olmaz!",ipucu:"Ayaklarına bak."},
-  "kanat":{ek:()=>`<g fill="#fff" stroke="${K}" stroke-width="2.6" stroke-linejoin="round" opacity=".95"><path d="M50 34 C38 10 18 12 21 30 C23 41 40 41 50 36Z"/><path d="M64 34 C76 10 96 12 93 30 C91 41 74 41 64 36Z"/></g>`,halka:[65,26,36,17],neden:"Kaplumbağanın kanadı olmaz!",ipucu:"Sırtına bak."},
-  "y3goz":{ek:()=>`<path d="M50 47 V36" stroke="${K}" stroke-width="2.8" stroke-linecap="round"/>${eyeQ(50,31,6)}`,halka:[58,32,12],neden:"Yengecin iki gözü olur; bunda üç tane var.",ipucu:"Gözleri say."},
-  "ngoz":{ek:()=>`${eyeQ(58,66,6)}${eyeQ(74,66,6)}<path d="M60 76 q6 5 12 0" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,halka:[73,68,18,14],neden:"Nilüfer bir bitkidir: gözü ve ağzı olmaz.",ipucu:"Bitkilerin nesi olmaz?"}
+  "3bacak":{ek:H3.HATA3["3bacak"],halka:[56,88,17,9],neden:"Ördeğin iki bacağı olur; bunda üç tane var.",ipucu:"Ayaklara bak."},
+  "teker":{ek:H3.HATA3["teker"],halka:[60,79,29,14],neden:"Kaplumbağanın tekerleği olmaz!",ipucu:"Ayaklarına bak."},
+  "kanat":{ek:H3.HATA3["kanat"],halka:[65,26,36,17],neden:"Kaplumbağanın kanadı olmaz!",ipucu:"Sırtına bak."},
+  "y3goz":{ek:H3.HATA3["y3goz"],halka:[58,32,12],neden:"Yengecin iki gözü olur; bunda üç tane var.",ipucu:"Gözleri say."},
+  "ngoz":{ek:H3.HATA3["ngoz"],halka:[73,68,18,14],neden:"Nilüfer bir bitkidir: gözü ve ağzı olmaz.",ipucu:"Bitkilerin nesi olmaz?"}
 };
 Object.assign(HATA,{
-  "kulak":{ek:()=>`<g stroke="${K}" stroke-width="2.6"><ellipse cx="28" cy="14" rx="6" ry="12.5" fill="#5cbf5a" transform="rotate(-14 28 14)"/><ellipse cx="72" cy="14" rx="6" ry="12.5" fill="#5cbf5a" transform="rotate(14 72 14)"/></g><ellipse cx="28" cy="14" rx="2.6" ry="7.5" fill="#f49ac1" transform="rotate(-14 28 14)"/><ellipse cx="72" cy="14" rx="2.6" ry="7.5" fill="#f49ac1" transform="rotate(14 72 14)"/>`,halka:[60,15,30,13],neden:"Kurbağanın uzun kulakları olmaz: tavşanın kulakları kurbağaya karışmış.",ipucu:"Başının üstüne bak."},
-  "gaga2":{ek:()=>`<path d="M23 25 L6 31 L17 37Z" fill="#f08a24" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/>`,halka:[26,32,13,10],neden:"Ördeğin bir gagası olur; bunda iki gaga var.",ipucu:"Gagaları say."},
-  "kiskac3":{ek:()=>`<g transform="translate(25 57) rotate(-62) scale(.72) translate(-29 -48)"><path d="M29 48 C16 46 9 33 15 22 C19 31 27 31 29 24 C36 34 35 43 29 48Z" fill="#e8443a" stroke="${K}" stroke-width="3.6" stroke-linejoin="round"/></g>`,halka:[24,55,14,12],neden:"Yengecin iki kıskacı olur; bunda üç tane var.",ipucu:"Kıskaçları say."}
+  "kulak":{ek:H3.HATA3["kulak"],halka:[60,15,30,13],neden:"Kurbağanın uzun kulakları olmaz: tavşanın kulakları kurbağaya karışmış.",ipucu:"Başının üstüne bak."},
+  "gaga2":{ek:H3.HATA3["gaga2"],halka:[26,32,13,10],neden:"Ördeğin bir gagası olur; bunda iki gaga var.",ipucu:"Gagaları say."},
+  "kiskac3":{ek:H3.HATA3["kiskac3"],halka:[24,55,14,12],neden:"Yengecin iki kıskacı olur; bunda üç tane var.",ipucu:"Kıskaçları say."}
 });
 // her canlıda olabilecek makine hataları (süreli tur ve seri bu havuzdan kurulur)
 const HAVUZ={kurbaga:["3goz","kulak"],balik_t:["bacak"],balik_m:["bacak"],ugur:["7bacak","3anten"],ordek:["3bacak","gaga2"],kaplumbaga:["teker","kanat"],yengec:["y3goz","kiskac3"],nilufer:["ngoz"]};
@@ -7406,7 +8047,8 @@ function tahtaSVG(st){ const L=st.L, N=L.N, W=N*CS+16;
   L.nesne.forEach((e,i)=>s+=`<g data-n="${i}"></g>`);
   s+=`<polyline id="fIz" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16" opacity=".85" points=""/>`;
   s+=`<rect id="fHata" x="3" y="3" width="94" height="94" rx="14" fill="none" stroke="#e8443a" stroke-width="6" stroke-dasharray="10 6" style="display:none"/>`;
-  s+=`<g id="fCar"><g id="fRot"><g transform="scale(1.3)">${ROBOT}</g></g><svg x="10" y="-52" width="40" height="40" viewBox="0 0 100 100" class="farf">${ANIMALS.robot}</svg></g><g id="fBalon"></g>`;
+  // Arf, Bidik'in sol arka omzunda yolcu: beyaz rozet onu Bidik'ten ayırır; antenleri (sol mavi, sağ pembe) hiçbir yönde örtmez, dönüşte dik kalır
+  s+=`<g id="fCar"><g id="fRot"><g transform="scale(1.3)">${ROBOT}</g><g transform="translate(-38 -30)"><g id="fArf" class="farf"><circle r="18" fill="#fff" stroke="#6d4bc4" stroke-width="3"/><svg x="-16" y="-14.7" width="32" height="32" viewBox="0 0 100 100">${ANIMALS.robot}</svg></g></g></g></g><g id="fBalon"></g>`;
   return s+`</svg>` }
 function nesneCiz(st,g){ const L=st.L;
   L.nesne.forEach((e,i)=>{ const el=document.querySelector(`#fBoard [data-n="${i}"]`); if(!el) return;
@@ -7420,7 +8062,7 @@ function nesneCiz(st,g){ const L=st.L;
     if(kal) h+=`<g transform="translate(${x*CS+80} ${y*CS+20})"><circle r="14" fill="#f08a24" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-size="21" font-weight="800" fill="#fff">!</text></g>`;
     el.innerHTML=h });
 }
-function arabaKoy(x,y,ang){ const c=$("fCar"), r=$("fRot"); if(!c||!r) return; c.setAttribute("transform",`translate(${x*CS+50} ${y*CS+50})`); r.setAttribute("transform",`rotate(${ang})`) }
+function arabaKoy(x,y,ang){ const c=$("fCar"), r=$("fRot"); if(!c||!r) return; c.setAttribute("transform",`translate(${x*CS+50} ${y*CS+50})`); r.setAttribute("transform",`rotate(${ang})`); const f=$("fArf"); if(f) f.setAttribute("transform",`rotate(${-ang})`) }
 function izCiz(pts){ const t=$("fIz"); if(t) t.setAttribute("points",pts.map(p=>`${p[0]*CS+50},${p[1]*CS+50}`).join(" ")) }
 function balon(x,y,yazi,renk){ const b=$("fBalon"); if(!b) return; if(!yazi){ b.innerHTML=""; return }
   const w=yazi.length*10.5+28, bx=Math.max(-4,Math.min(st_W(x)-w,x*CS+50-w/2)), by=y*CS+(y===0?96:-34);
