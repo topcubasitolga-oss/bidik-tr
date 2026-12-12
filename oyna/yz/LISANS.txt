@@ -1,0 +1,21 @@
+Bidik · yz/ klasörü: hazır eğitilmiş ağlar ve onları çalıştıran kitaplık
+=========================================================================
+
+Bu klasördeki dosyalar Bidik'in "Arf'ın Gözü" ve "Arf'ın Bedeni" duraklarında, yalnızca çocuk kamerayı
+açınca yüklenir. Hepsi cihazda çalışır; görüntü ya da başka bir veri hiçbir yere gönderilmez.
+
+Dosya                 İçerik                                                       Hak sahibi    Lisans
+tf.es2017.min.js      TensorFlow.js 4.22.0 (@tensorflow/tfjs, npm)                 Google LLC    Apache-2.0
+movenet.js            MoveNet SinglePose Lightning v4 (iskelet: 17 nokta)          Google LLC    Apache-2.0
+mobilenet.js          MobileNet V2 0.35 224, özellik vektörü (ImageNet ile eğitilmiş) Google LLC  Apache-2.0
+
+Kaynaklar
+- TensorFlow.js: https://www.npmjs.com/package/@tensorflow/tfjs (sürüm 4.22.0, dist/tf.es2017.min.js; değiştirilmedi)
+- MoveNet: https://tfhub.dev/google/tfjs-model/movenet/singlepose/lightning/4
+- MobileNet V2: https://tfhub.dev/google/tfjs-model/imagenet/mobilenet_v2_035_224/feature_vector/3/default/1
+
+Değişiklikler
+- Ağların model.json ve ağırlık dosyaları, tek bir .js dosyasına gömüldü (oyun/derleme/yz_paket.py); ağın yapısı değişmedi.
+- MobileNet ağırlıkları yarım duyarlığa (float16) çevrildi; MoveNet zaten bu biçimde dağıtılıyor.
+
+Apache License 2.0 metni: LICENSE-Apache-2.0.txt (bu klasörde) · https://www.apache.org/licenses/LICENSE-2.0
