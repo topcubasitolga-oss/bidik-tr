@@ -1,6 +1,6 @@
 // Bidik çevrimdışı önbellek. Sürüm değişince eski önbellek silinir.
-const CACHE="bidik-2026-12-27-76";
-const FILES=["./", "index.html", "rehber.html", "gizlilik.html", "kartlar.html", "ogretmen-cicek.html", "ogretmen-donusum.html", "ogretmen-gece.html", "ogretmen-golet.html", "ogretmen-mahalle.html", "ogretmen-orman.html", "ogretmen-tarla.html", "ogretmen.html", "oyna/index.html", "manifest.webmanifest", "simgeler/simge-192.png", "simgeler/simge-512.png", "simgeler/apple-touch-icon.png", "oyna/yz/resim.js"];
+const CACHE="bidik-2026-12-31-77";
+const FILES=["./", "index.html", "rehber.html", "gizlilik.html", "veri-silme.html", "kartlar.html", "ogretmen-cicek.html", "ogretmen-donusum.html", "ogretmen-gece.html", "ogretmen-golet.html", "ogretmen-mahalle.html", "ogretmen-orman.html", "ogretmen-tarla.html", "ogretmen.html", "oyna/index.html", "manifest.webmanifest", "simgeler/simge-192.png", "simgeler/simge-512.png", "simgeler/apple-touch-icon.png", "oyna/yz/resim.js"];
 // Eski adres (github.io): bu service worker kendini kaldırır, önbelleği siler; sayfalar bidik.tr'ye geçer
 const ESKI=/github[.]io$/.test(self.location.hostname);
 self.addEventListener("install",e=>{ if(ESKI){ e.waitUntil(self.skipWaiting()); return } e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()))});

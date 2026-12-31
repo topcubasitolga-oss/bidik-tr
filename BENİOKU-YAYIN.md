@@ -10,6 +10,7 @@ Bu klasör Bidik'in hazır web sitesidir. İçinde sunucu tarafı kod yoktur; do
 | `oyna/index.html` | Oyunun kendisi |
 | `rehber.html` | Öğretmen rehberi (ders akışı, kavram tablosu) |
 | `gizlilik.html` | Gizlilik politikası (Google Play de bu adresi ister) |
+| `veri-silme.html` | Sınıf ve öğrenci kayıtlarını silme adımları (Google Play hesap/veri silme adresi) |
 | `manifest.webmanifest`, `sw.js` | "Ana ekrana ekle" ve internetsiz çalışma |
 | `simgeler/` | Uygulama simgeleri |
 
@@ -61,6 +62,13 @@ Yeni sürümü yüklediğinizde `sw.js` içindeki `CACHE` adı değiştiği içi
 - Anahtar, sınıfı açan cihazda `Sınıflarım` listesinde saklanır; aynı cihazda açılan bütün sınıflar aynı anahtarı kullanır (`db.ogretmenAnahtar`). "Sınıf değiştir" kaydı silmez; ✕ yalnızca cihazdaki kaydı kaldırır.
 - Öğretmen anahtarı kaybederse (başka cihaz, temizlenmiş tarayıcı): `oyun/derleme/anahtar-sifirla.sh KOD` (Mac, gcloud ile proje sahibi girişi). Betik okul/sınıf adını gösterir; öğretmenin e-postasıyla karşılaştırıp onaylayın, yeni anahtarı e-postayla gönderin. Öğrenci verisi değişmez.
 - Oyun içi "Anahtarımı unuttum" bağlantısı topcubasitolga@gmail.com adresine kod + okul bilgisiyle e-posta hazırlar.
+
+## Kayıt silme istekleri (sınıf ve öğrenci kayıtları)
+- Yol herkese açık: **https://bidik.tr/veri-silme.html** (kaynağı `veri-silme.html`; Türkçe adımlar + İngilizce özet). Google Play'in Veri güvenliği formunda "hesap silme" ve "veri silme" adresi olarak bu sayfa verildi (31 Aralık 2026); gizlilik politikası da buraya bağlanır.
+- Oyunun içinden: Öğretmen: sınıflarım → sınıf → **Kod ve anahtar → Sınıfı ve kayıtlarını sildirin** (acts/95-sinif.js, `sinifSilMail`). Okul, sınıf ve sınıf kodu yazılı bir e-posta hazırlar (topcubasitolga@gmail.com); öğretmen anahtarı e-postaya yazılmaz. Uygulamalarda bağlantılar ebeveyn kapısından geçer.
+- İstek gelince (söz: en geç 30 gün): `oyun/derleme/sinif-sil.sh KOD` sınıfın tamamını (öğrenci kayıtları, sınıf belgesi, `sinif-<kod>@bidik.app` giriş hesabı), `sinif-sil.sh KOD 7` yalnızca 7 numaralı öğrencinin kaydını siler (Mac, gcloud ile proje sahibi girişi; `anahtar-sifirla.sh` ile aynı düzen). Betik önce okul ve sınıf adını, kayıt sayısını gösterir; isteği yapanın yazdıklarıyla karşılaştırın, "e" demeden silmez. Silme geri alınamaz. Bitince isteği yapana e-postayla bildirin.
+- Betik sahte bir sunucuyla prova edildi (sayfalama, tek öğrenci, vazgeçme, yarım kalmış silme); gerçek projede ilk kullanımda sonucu Firebase konsolundan da doğrulayın.
+- Öğretmenin sınıfı uygulamanın içinden kendisinin silebilmesi (istek beklemeden) ayrı bir iştir: `firestore.rules` içinde sınıf sahibine `delete` izni ve oyunda "Sınıfı sil" düğmesi gerekir; kurallar Firebase konsolundan yayımlanır.
 
 ## Akıllı tahta / USB paketi (çevrimdışı) — bağlantısız, e-postayla verilir
 - `build.py` her derlemede `TAHTA_YOL` (şu an `indir/bidik-tahta.zip`, ≈78 MB) üretir: `Bidik/Bidik.html` (uygulama sürümüyle aynı oyun; ebeveyn kapısı yok) + `fonts/` + `ses/` + `NASIL-ACILIR.txt` (kurulum + kullanım hakkı notu).

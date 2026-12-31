@@ -12928,6 +12928,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 // Yapılandırma derlemede bidik-src/firebase.json'dan gelir; boşsa sınıf sistemi gizli kalır.
 const SINIF_CFG={"apiKey": "AIzaSyBgfIjNEWnD0ymyy07_453DilXXs_cImj4", "projectId": "bidik-sinif"};
 const SINIF_URL="https://bidik.tr/oyna/";
+const SILME_URL="https://bidik.tr/veri-silme.html";   // sınıf ve öğrenci kayıtlarını sildirme adımları (Google Play ve App Store bu yolu uygulamanın içinde de ister)
 const KOD_ABC="BCDFGHJKLMNPQRSTVWXZ23456789"; // sesli harf yok (kod bir sözcük okunmasın), karışan I/O/0/1 yok
 function kodUret(n){ const a=new Uint32Array(n); if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(a); else for(let i=0;i<n;i++) a[i]=Math.floor(Math.random()*4294967296); let s=""; for(let i=0;i<n;i++) s+=KOD_ABC[a[i]%KOD_ABC.length]; return s }
 function kodTemiz(s){ return String(s||"").replace(/ı/g,"I").replace(/i/g,"I").toUpperCase().replace(/[^A-Z0-9]/g,"") }
@@ -13154,7 +13155,7 @@ function sinifSecim(){
       <button class="mi" id="sCon"><b>Başka cihazda kurduğum sınıfa bağlan</b><small>Kod + öğretmen anahtarı</small></button>
     </div>
     <p class="serr" id="sErr" hidden></p>
-    <p class="note" style="text-align:left">Öğretmen anahtarınız: <b>${esc(db.ogretmenAnahtar||"–")}</b>. Bu cihazda açtığınız bütün sınıflar için aynıdır; başka bir cihazda sınıf kodu + bu anahtarla bağlanırsınız. ✕ yalnızca bu cihazdaki kaydı siler, sınıfı silmez.</p>`);
+    <p class="note" style="text-align:left">Öğretmen anahtarınız: <b>${esc(db.ogretmenAnahtar||"–")}</b>. Bu cihazda açtığınız bütün sınıflar için aynıdır; başka bir cihazda sınıf kodu + bu anahtarla bağlanırsınız. ✕ yalnızca bu cihazdaki kaydı siler, sınıfı silmez. Sınıfı ve öğrenci kayıtlarını sunucudan sildirmek için sınıfı açın: <b>Kod ve anahtar → Sınıfı ve kayıtlarını sildirin</b>.</p>`);
   $("sBody").querySelectorAll("[data-ac]").forEach(b=>{ b.onclick=()=>sinifAc(b.dataset.ac) });
   $("sBody").querySelectorAll("[data-sil]").forEach(b=>{ b.onclick=()=>{ if(!b.dataset.sure){ b.dataset.sure=1; b.textContent="Emin misin?"; return } sinifKayitSil(b.dataset.sil); sinifOgretmen() } });
   $("sNew").onclick=sinifOlustur; $("sCon").onclick=()=>sinifBaglan();
@@ -13257,13 +13258,24 @@ function sinifKodKart(yeni){
     <div class="menu">
       <button class="mi" id="sCards"><b>Sınıf kodu kartlarını yazdır</b><small>Her öğrenciye bir kart: kod, numara, adım adım katılma, QR</small></button>
       <button class="mi" id="sPanel"><b>Sınıf paneline git</b><small>Kim ne oynadı, hangi beceri gelişecek, kilitler</small></button>
-    </div>`,sinifPanel);
+    </div>
+    <details class="note" id="sSil" style="text-align:left;margin-top:10px"><summary style="cursor:pointer;font-weight:800">Sınıfı ve kayıtlarını sildirin</summary>
+      <p style="margin:6px 0 0">Sınıfı kapatmak isterseniz sunucudaki sınıf kaydını ve bu sınıftaki bütün öğrenci kayıtlarını (numara, karakter, yıldızlar) sileriz. Yalnızca bir öğrencinin kaydını da sildirebilirsiniz. İstek en geç 30 gün içinde yerine getirilir.</p>
+      <p style="margin:6px 0 0"><a id="sSilMail" href="${esc(sinifSilMail(s))}">Silme isteği e-postasını hazırla</a> · <a id="sSilBilgi" href="${SILME_URL}" target="_blank" rel="noopener">Adımlar ve silinen veriler</a></p>
+      <p style="margin:6px 0 0">E-postaya öğretmen anahtarınızı yazmayın. Bu cihazdaki kayıt ayrıca <b>Sınıflarım</b> listesindeki ✕ ile kaldırılır.</p>
+    </details>`,sinifPanel);
   $("sCards").onclick=()=>sinifKartYazdir(); $("sPanel").onclick=sinifPanel; $("sTCard").onclick=()=>sinifOgretmenKartYazdir();
   $("sCopy").onclick=async()=>{ const m=`Bidik · ${sinifTamAd(s)}\nSınıf kodu: ${s.kod}\nÖğretmen anahtarı: ${s.anahtar}\n${SINIF_URL}`; try{ await navigator.clipboard.writeText(m); $("sCopy").textContent="Kopyalandı ✓" }catch(e){ $("sCopy").textContent="Kopyalanamadı" } };
 }
 function sinifAnahtarMail(s){
   const b=`Bidik sınıfım: ${sinifTamAd(s)}\nSınıf kodu (öğrenciler için): ${s.kod}\nÖğretmen anahtarı (yalnızca ben): ${s.anahtar}\n\nBaşka bir cihazda bağlanmak için: ${SINIF_URL} → Öğretmen → Başka cihazda kurduğum sınıfa bağlan → kod + anahtar.`;
   return `mailto:?subject=${encodeURIComponent("Bidik sınıf kodu ve öğretmen anahtarı · "+(s.ad||s.kod))}&body=${encodeURIComponent(b)}`;
+}
+// Silme isteği: sınıf kaydı ve öğrenci kayıtları sunucudan e-posta isteğiyle silinir (gizlilik politikası: en geç 30 gün).
+// Hazır e-postada okul, sınıf ve sınıf kodu bulunur; öğretmen anahtarı yazılmaz.
+function sinifSilMail(s){
+  const b=`Merhaba,\n\nAşağıdaki Bidik sınıfının ve bu sınıftaki bütün öğrenci kayıtlarının silinmesini istiyorum.\n\nOkul: ${s.okul||""}\nSınıf: ${s.ad||""}\nSınıf kodu: ${s.kod}\n\n(Yalnızca bir öğrencinin kaydı silinecekse sınıf numarasını yazın: )\n`;
+  return `mailto:topcubasitolga@gmail.com?subject=${encodeURIComponent("Bidik kayıt silme isteği · "+(s.ad||s.kod))}&body=${encodeURIComponent(b)}`;
 }
 // Öğretmen kartı: tek kart, kod + anahtar (öğrenci kartlarından ayrı basılır)
 function sinifOgretmenKartYazdir(){

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<script>(function(){if(!/github\.io$/.test(location.hostname))return;var h="https://bidik.tr"+location.pathname.replace(/^\/bidik/,"")+location.search+location.hash;var go=function(){location.replace(h)};try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).then(function(){return caches&&caches.keys?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):null}).then(go,go);setTimeout(go,2500)}else go()}catch(e){go()}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2fae9f">
+<link rel="icon" href="simgeler/simge-192.png">
+<link rel="apple-touch-icon" href="simgeler/apple-touch-icon.png">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="a2bd2b28-1314-49b9-acba-813cbd034368" data-domains="bidik.tr,www.bidik.tr" data-exclude-search="true" data-exclude-hash="true"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bidik — Sınıf ve öğrenci kayıtlarını silme</title>
+<meta name="description" content="Bidik: Bilgi İşlemsel Düşünme (TT Robotics) uygulamasında sınıf kaydının ve öğrenci kayıtlarının silinmesini isteme adımları; silinen ve saklanan veriler.">
+<style>
+:root{--sky:#dff4f1;--ink:#16324a;--ink-soft:#466179;--teal:#0e6f7c;--red:#e8443a;color-scheme:light}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:"Nunito","Segoe UI",system-ui,sans-serif;font-size:17px;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding-inline:20px;padding-block:24px 48px}
+h1,h2{font-family:"Baloo 2","Trebuchet MS",sans-serif;line-height:1.15}
+h2{margin-top:34px;scroll-margin-top:12px}
+p,li{color:var(--ink-soft);font-weight:600}
+ol,ul{padding-left:24px;margin:10px 0} li{margin:8px 0}
+a{color:var(--teal);font-weight:800}
+.adim{background:#fff;border-radius:18px;padding:6px 20px 14px;border:1px solid rgba(22,50,74,.12)}
+.dugme{display:inline-block;background:var(--teal);color:#fff;padding:11px 18px;border-radius:14px;text-decoration:none;font-weight:800}
+.tablo{overflow-x:auto;background:#fff;border-radius:18px;border:1px solid rgba(22,50,74,.12)}
+table{border-collapse:collapse;width:100%;font-size:15.5px} th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid rgba(22,50,74,.1);color:var(--ink-soft);font-weight:600} th{color:var(--ink);font-weight:800;white-space:nowrap} tr:last-child td,tr:last-child th{border-bottom:0}
+.ttr{display:flex;align-items:center;gap:14px;justify-content:center;padding:18px 0 30px;border-top:1px solid rgba(22,50,74,.12);margin-top:8px}.ttr img{width:96px;height:auto;flex:none}.ttr p{margin:0;font-size:13px;line-height:1.5;color:#4a6378;font-weight:600}.ttr b{color:#16324a}
+</style>
+</head><body>
+<div class="wrap">
+<p><a href="index.html">← Bidik ana sayfa</a> · <a href="gizlilik.html">Gizlilik politikası</a> · <a href="#english">English</a></p>
+<h1>Bidik — Sınıf ve öğrenci kayıtlarını silme</h1>
+<p><b>Son güncelleme:</b> 31 Aralık 2026</p>
+<p>Bu sayfa, TT Robotics'in <b>Bidik: Bilgi İşlemsel Düşünme</b> uygulaması (Google Play ve App Store) ile bidik.tr web sürümü için geçerlidir. Bidik'i oynamak için hesap, ad ya da e-posta gerekmez; oyun cihazda çalışır. Sunucuda yalnızca öğretmenin açtığı, isteğe bağlı <b>sınıf kodu</b> özelliğinin kayıtları tutulur: öğretmenin sınıf kaydı (sınıf kodu ve öğretmen anahtarıyla açılan sınıf hesabı) ve o sınıfa katılan öğrencilerin numaralı kayıtları. Bu kayıtların silinmesini aşağıdaki adımlarla isteyebilirsiniz.</p>
+
+<h2 id="sinif">Sınıfı ve bütün kayıtlarını sildirme (öğretmen)</h2>
+<div class="adim"><ol>
+<li><b>Oyunun ya da uygulamanın içinden:</b> ana ekranda <b>Öğretmen / veli</b> menüsünü açın → <b>Öğretmen: sınıflarım</b> → sınıfınızı seçin → <b>Kod ve anahtar</b> → <b>Sınıfı ve kayıtlarını sildirin</b> → <b>Silme isteği e-postasını hazırla</b>. Okul, sınıf ve sınıf kodu yazılı bir e-posta açılır; gönderin.</li>
+<li><b>Ya da doğrudan e-postayla:</b> <a href="mailto:topcubasitolga@gmail.com">topcubasitolga@gmail.com</a> adresine “Bidik kayıt silme isteği” konulu bir e-posta yazın; okulun adını, sınıfı (örneğin 3-A) ve 6 karakterli sınıf kodunu belirtin.</li>
+<li>İsteği aldığımızı yanıtlarız. Sınıfın size ait olduğunu doğrulamak için bir soru sorabiliriz. <b>Öğretmen anahtarınızı e-postaya yazmayın.</b></li>
+<li>Kayıtları en geç <b>30 gün</b> içinde siler, silindiğini size bildiririz.</li>
+</ol>
+<p><a class="dugme" href="mailto:topcubasitolga@gmail.com?subject=Bidik%20kay%C4%B1t%20silme%20iste%C4%9Fi&body=Merhaba%2C%0A%0AA%C5%9Fa%C4%9F%C4%B1daki%20Bidik%20kayd%C4%B1n%C4%B1n%20silinmesini%20istiyorum.%0A%0AOkul%3A%20%0AS%C4%B1n%C4%B1f%20%28%C3%B6rne%C4%9Fin%203-A%29%3A%20%0AS%C4%B1n%C4%B1f%20kodu%20%286%20karakter%29%3A%20%0ASilinecek%20kay%C4%B1t%3A%20s%C4%B1n%C4%B1f%C4%B1n%20tamam%C4%B1%20/%20yaln%C4%B1zca%20%C5%9Fu%20s%C4%B1n%C4%B1f%20numaras%C4%B1%3A%20%0ABen%3A%20s%C4%B1n%C4%B1f%C4%B1n%20%C3%B6%C4%9Fretmeniyim%20/%20%C3%B6%C4%9Frencinin%20velisiyim%0A">Silme isteği e-postası yaz</a></p></div>
+
+<h2 id="ogrenci">Yalnızca bir öğrencinin kaydını sildirme (öğretmen ya da veli)</h2>
+<div class="adim"><ol>
+<li>Aynı adrese yazın; okulun adını, sınıfı, sınıf kodunu ve öğrencinin <b>sınıf numarasını</b> belirtin. Veliyseniz sınıf kodu ve numara, çocuğunuzun sınıf kartında ve oyundaki <b>Sınıfım</b> ekranında yazar; bulamazsanız öğretmenine sorabilirsiniz.</li>
+<li>Sınıf açık kalır; yalnızca o numaranın kaydı en geç <b>30 gün</b> içinde silinir ve size bildirilir.</li>
+<li>Çocuğun cihazını sınıftan ayırmak için oyunda <b>Sınıfım → Sınıftan ayrıl</b> yeterlidir (bu, sunucudaki kaydı silmez; kaydın silinmesi için yukarıdaki istek gerekir).</li>
+</ol>
+<p><a class="dugme" href="mailto:topcubasitolga@gmail.com?subject=Bidik%20kay%C4%B1t%20silme%20iste%C4%9Fi&body=Merhaba%2C%0A%0AA%C5%9Fa%C4%9F%C4%B1daki%20Bidik%20kayd%C4%B1n%C4%B1n%20silinmesini%20istiyorum.%0A%0AOkul%3A%20%0AS%C4%B1n%C4%B1f%20%28%C3%B6rne%C4%9Fin%203-A%29%3A%20%0AS%C4%B1n%C4%B1f%20kodu%20%286%20karakter%29%3A%20%0ASilinecek%20kay%C4%B1t%3A%20s%C4%B1n%C4%B1f%C4%B1n%20tamam%C4%B1%20/%20yaln%C4%B1zca%20%C5%9Fu%20s%C4%B1n%C4%B1f%20numaras%C4%B1%3A%20%0ABen%3A%20s%C4%B1n%C4%B1f%C4%B1n%20%C3%B6%C4%9Fretmeniyim%20/%20%C3%B6%C4%9Frencinin%20velisiyim%0A">Silme isteği e-postası yaz</a></p></div>
+
+<h2 id="silinen">Silinen veriler</h2>
+<div class="tablo"><table>
+<tr><th>Sınıf kaydı</th><td>Okulun adı, sınıf ve şube (örneğin 3-A), öğrenci sayısı, başlangıç seviyesi, bölüm kilitleri, sınıfın oluşturulma zamanı</td></tr>
+<tr><th>Sınıfın giriş kaydı</th><td>Sınıf kodu ve öğretmen anahtarı. Silindikten sonra bu kod ve anahtarla sınıfa bağlanılamaz.</td></tr>
+<tr><th>Öğrenci kayıtları</th><td>Her öğrenci için: sınıf numarası, seçtiği oyun karakteri, bölüm yıldızları ve ilerlemesi, katılma ve son eşitleme zamanı</td></tr>
+</table></div>
+<p>Sınıfın silinmesini isterseniz üçü de silinir. Yalnızca bir öğrenci için istek gelirse o numaranın öğrenci kaydı silinir.</p>
+
+<h2 id="saklanan">Saklanan veriler ve süreler</h2>
+<ul>
+<li><b>Sunucuda:</b> silme tamamlandıktan sonra o sınıfa ya da öğrenciye ait kayıt kalmaz; silinen kayıtların ayrı bir kopyasını saklamayız. Ek saklama süresi yoktur.</li>
+<li><b>Silme isteği e-postanız:</b> isteği yerine getirip size yanıt verebilmek için e-posta kutumuzda kalır; isterseniz yazışmayı da sileriz.</li>
+<li><b>Anonim oturum kimliği:</b> öğrenci cihazı sunucuya yazabilmek için rastgele bir oturum kimliği kullanır. Bu kimlik sınıf ya da öğrenci kaydına yazılmaz ve bir kişiyle ilişkilendirilemez; bu yüzden istek üzerine tek tek bulunup silinemez. İçinde oyuncuya ait bilgi yoktur.</li>
+<li><b>Cihazdaki veriler:</b> oyuncu adı, yıldızlar ve ayarlar (öğretmen cihazında ayrıca sınıf listesi ve öğretmen anahtarı) yalnızca o cihazda durur; sunucudan silme bunları değiştirmez. Uygulamayı kaldırdığınızda ya da tarayıcı verilerini temizlediğinizde silinir.</li>
+<li><b>Web sürümünün araştırma kayıtları:</b> bidik.tr'deki web sürümünün kimliksiz kullanım kayıtları oyuncu adı, sınıf kodu ya da kalıcı kimlik içermez; bir kişiye ya da sınıfa bağlanamadığı için istek üzerine ayrıştırılamaz. Uygulamalarda bu kayıt kapalıdır. Ayrıntı <a href="gizlilik.html">gizlilik politikasındadır</a>.</li>
+<li><b>İstek gelmese de:</b> kullanılmayan sınıf kayıtları eğitim-öğretim yılı sonunda silinir.</li>
+</ul>
+
+<h2 id="english">English summary</h2>
+<p>This page applies to the app <b>Bidik: Bilgi İşlemsel Düşünme</b> by <b>TT Robotics</b> (Google Play and App Store) and to the web version at bidik.tr. No account, name or e-mail is needed to play; the game runs on the device. The server only holds the records of the optional <b>class code</b> feature: the teacher's class record (a class account opened with an app-generated class code and teacher key) and the numbered records of the students who joined that class.</p>
+<div class="adim"><ol>
+<li><b>To delete a class and all of its data (teacher):</b> in the app open <b>Öğretmen / veli</b> (Teacher / parent) → <b>Öğretmen: sınıflarım</b> → your class → <b>Kod ve anahtar</b> → <b>Sınıfı ve kayıtlarını sildirin</b> → <b>Silme isteği e-postasını hazırla</b>, and send the prepared e-mail. Or write to <a href="mailto:topcubasitolga@gmail.com">topcubasitolga@gmail.com</a> with the subject “Bidik record deletion request”, giving the school name, the class (e.g. 3-A) and the 6-character class code. Do not send your teacher key.</li>
+<li><b>To delete one student's record only (teacher or parent):</b> write to the same address and add the student's class number. The class stays open.</li>
+<li>We confirm the request, may ask a question to verify that the class is yours, delete the records within <b>30 days</b> and notify you.</li>
+</ol>
+<p><a class="dugme" href="mailto:topcubasitolga@gmail.com?subject=Bidik%20record%20deletion%20request&body=Hello%2C%0A%0APlease%20delete%20the%20following%20Bidik%20record.%0A%0ASchool%3A%20%0AClass%20%28e.g.%203-A%29%3A%20%0AClass%20code%20%286%20characters%29%3A%20%0ADelete%3A%20the%20whole%20class%20/%20only%20this%20class%20number%3A%20%0AI%20am%3A%20the%20class%20teacher%20/%20the%20student%27s%20parent%0A">Write a deletion request e-mail</a></p></div>
+<p><b>Deleted:</b> the class record (school name, class label, number of students, starting level, level locks, creation time), the class sign-in record (class code and teacher key) and every student record of the class (class number, chosen character, stars and progress, join and last-sync times). For a single-student request, that student's record only.</p>
+<p><b>Kept:</b> nothing about the class or the student stays on the server after deletion, and we keep no separate copy; there is no additional retention period. Your request e-mail stays in our mailbox so that we can answer you (deleted on request). The random anonymous session identifier used by a student device is not written to the class or student records and cannot be linked to a person, so it cannot be looked up and deleted individually. Data stored on the device (player name, stars, settings) is removed by uninstalling the app or clearing the browser data. Class records that are no longer used are deleted at the end of the school year even without a request.</p>
+
+<h2>İletişim</h2>
+<p>TT Robotics – Tolga TOPCUBAŞI<br><a href="mailto:topcubasitolga@gmail.com">topcubasitolga@gmail.com</a></p>
+</div><div class="wrap"><div class="ttr"><img src="simgeler/ttrobotics-logo.png" alt="TT Robotics logosu" width="96" height="72"><p><b>Bidik bir TT Robotics ürünüdür.</b><br>© 2026 TT Robotics. Tüm hakları saklıdır.</p></div></div>
+
+<script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{scope:"./",updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}</script>
+</body></html>
